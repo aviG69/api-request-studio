@@ -17,9 +17,9 @@
 
 ---
 
-## ✨ Features
+## Features
 
-### 🚀 Request Builder
+### Request Builder
 - **HTTP Methods**: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS
 - **URL Input** with `{{variable}}` interpolation across scopes
 - **Headers**: Key-value editor with presets and auto-complete
@@ -28,48 +28,48 @@
 - **Auth Helpers**: Bearer Token, Basic Auth, API Key, OAuth 2.0, Digest Auth
 - **Request Settings**: Timeout, follow redirects, SSL verification, proxy
 
-### 📊 Response Viewer
+### Response Viewer
 - **Status Badges**: Color-coded (2xx green, 3xx blue, 4xx orange, 5xx red)
 - **Timing Breakdown**: DNS, TCP, TLS, TTFB, download phases
 - **Body Views**: Pretty JSON (collapsible tree), Raw, HTML Preview, Table (auto-detect arrays)
 - **Response Headers**: Searchable, filterable table
 - **Save Response**: Add to history, export
 
-### 📁 Collections & Workspaces
+### Collections & Workspaces
 - **Hierarchy**: Collection → Folder → Request (nested folders supported)
 - **Drag & Drop**: Reorder requests and folders
 - **Collection Variables**: Scoped variables with environments
 - **Multi-tenancy**: Workspaces with role-based access (Admin, Editor, Viewer)
 - **Member Invitations**: Email invites with role assignment
 
-### 🌍 Environments
+### Environments
 - **Variable Scopes**: Global → Environment → Collection → Request
 - **Variable Types**: Default, Secret (masked), Current Value (ephemeral)
 - **Quick Switch**: Dropdown in header with keyboard shortcut
 - **Import/Export**: JSON, Postman format
 
-### 📜 History
+### History
 - **Auto-save**: Every executed request with full request/response capture
 - **Group by**: Date, Collection, Domain
 - **Full-text Search**: Across URL, headers, body
 - **Re-run**: One-click re-execute from history
 
-### 🔌 Code Generation
+### Code Generation
 Generate code snippets for **11 targets**:
 cURL • Fetch (JS) • Axios • Node.js • Python (requests) • Go • Java (OkHttp) • C# • Rust (reqwest) • Swift • PowerShell
 
-### 📤 Import / Export
+### Import / Export
 **Import**: Postman Collection v2.1, OpenAPI 3.0/3.1, Swagger 2.0, HAR, cURL, Insomnia  
 **Export**: Postman Collection, OpenAPI 3.1, HAR
 
-### 👥 Real-time Collaboration (Roadmap)
+### Real-time Collaboration (Roadmap)
 - WebSocket sync for live presence and cursor positions
 - Optimistic updates with conflict resolution
 - Offline-first with sync on reconnect
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
@@ -89,7 +89,7 @@ cURL • Fetch (JS) • Axios • Node.js • Python (requests) • Go • Java 
 
 ---
 
-## 📦 Quick Start
+## Quick Start
 
 ### Prerequisites
 - Node.js 20+
@@ -140,7 +140,7 @@ EMAIL_FROM="noreply@yourdomain.com"
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 api-request-studio/
@@ -183,7 +183,7 @@ api-request-studio/
 
 ---
 
-## 🗄️ Database Schema
+## Database Schema
 
 Key models (Prisma):
 
@@ -198,7 +198,7 @@ Run `npm run db:studio` to explore the schema visually with Prisma Studio.
 
 ---
 
-## 📚 Documentation
+## Documentation
 
 ### Available Scripts
 
@@ -233,15 +233,15 @@ curl, fetch, axios, node, python, go, java, csharp, rust, swift, powershell
 
 | Format | Import | Export |
 |--------|--------|--------|
-| Postman Collection v2.1 | ✅ | ✅ |
-| OpenAPI 3.0 / 3.1 | ✅ | ✅ |
-| Swagger 2.0 | ✅ | ❌ |
-| HAR | ✅ | ✅ |
-| cURL | ✅ | ❌ |
+| Postman Collection v2.1 | Yes | Yes |
+| OpenAPI 3.0 / 3.1 | Yes | Yes |
+| Swagger 2.0 | Yes | No |
+| HAR | Yes | Yes |
+| cURL | Yes | No |
 
 ---
 
-## 🚀 Deployment
+## Deployment
 
 ### Vercel (Recommended)
 
@@ -257,7 +257,7 @@ curl, fetch, axios, node, python, go, java, csharp, rust, swift, powershell
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! Please read our contributing guidelines before submitting PRs.
 
@@ -269,13 +269,13 @@ Contributions are welcome! Please read our contributing guidelines before submit
 
 ---
 
-## 📄 License
+## License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - [Postman](https://www.postman.com/) — Inspiration for the API client concept
 - [Insomnia](https://insomnia.rest/) — UI/UX inspiration
@@ -287,8 +287,8 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 
 <div align="center">
 
-**Built with ❤️ by the API Request Studio team**
+**Built with by the API Request Studio team**
 
-[★ Star this repo](https://github.com/aviG69/api-request-studio/stargazers) • [🍴 Fork it](https://github.com/aviG69/api-request-studio/fork) • [🐛 Report Bug](https://github.com/aviG69/api-request-studio/issues)
+[Star this repo](https://github.com/aviG69/api-request-studio/stargazers) • [Fork it](https://github.com/aviG69/api-request-studio/fork) • [Report Bug](https://github.com/aviG69/api-request-studio/issues)
 
 </div>
