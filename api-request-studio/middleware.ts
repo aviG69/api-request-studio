@@ -1,26 +1,28 @@
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
 import { auth } from '@/lib/auth'
 
 export default auth((req) => {
-  const isLoggedIn = !!req.auth
-  const isOnAuth = req.nextUrl.pathname.startsWith('/auth')
-  const isOnDashboard = req.nextUrl.pathname.startsWith('/w/')
-  const isOnSettings = req.nextUrl.pathname.startsWith('/settings')
+  const session = req.auth
+  const { pathname } = req.nextUrl
 
-  if (isOnAuth) {
-    if (isLoggedIn) {
-      return Response.redirect(new URL('/w/', req.nextUrl))
-    }
-    return
-  }
-
-  if (isOnDashboard || isOnSettings) {
-    if (!isLoggedIn) {
-      const callbackUrl = req.nextUrl.pathname + req.nextUrl.search
-      return Response.redirect(new URL(`/auth/signin?callbackUrl=${encodeURIComponent(callbackUrl)}`, req.nextUrl))
+  // Protect dashboard routes - require authentication
+  if (pathname.startsWith('/w/') || pathname.startsWith('/settings')) {
+    if (!session?.user) {
+      const signInUrl = new URL('/auth/signin', req.nextUrl.origin)
+      signInUrl.searchParams.set('callbackUrl', pathname)
+      return NextResponse.redirect(signInUrl)
     }
   }
+
+  // Redirect authenticated users away from auth pages
+  if (pathname.startsWith('/auth/') && session?.user) {
+    return NextResponse.redirect(new URL('/w', req.nextUrl.origin))
+  }
+
+  return NextResponse.next()
 })
 
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
+  matcher: ['/w/:path*', '/settings/:path*', '/auth/:path*'],
 }
