@@ -4,7 +4,7 @@ import { signIn } from 'next-auth/react'
 import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 
-export function SignUpContent({ searchParams }: { searchParams: Promise<{ callbackUrl?: string }> }) {
+export function SignUpContent() {
   const params = useSearchParams()
   const callbackUrl = params.get('callbackUrl') || '/'
   const [error, setError] = useState<string | null>(null)

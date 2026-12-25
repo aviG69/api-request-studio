@@ -3,7 +3,7 @@
 import { signIn } from 'next-auth/react'
 import { useSearchParams } from 'next/navigation'
 
-export function SignInContent({ searchParams }: { searchParams: Promise<{ callbackUrl?: string }> }) {
+export function SignInContent() {
   const params = useSearchParams()
   const callbackUrl = params.get('callbackUrl') || '/'
 

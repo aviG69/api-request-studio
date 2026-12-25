@@ -1,14 +1,18 @@
-import { Suspense } from 'react'
-import { AuthErrorContentWrapper } from './AuthErrorContentWrapper'
+'use client'
+
+import { useSearchParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { AuthErrorContent } from './AuthErrorContent'
 
 export const dynamic = 'force-dynamic'
 
-export default function AuthErrorPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const promise = searchParams.then((params) => params.error || 'Default')
+export default function AuthErrorPage() {
+  const searchParams = useSearchParams()
+  const [error, setError] = useState<string>('Default')
 
-  return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center">Loading...</div>}>
-      <AuthErrorContentWrapper promise={promise} />
-    </Suspense>
-  )
+  useEffect(() => {
+    setError(searchParams.get('error') || 'Default')
+  }, [searchParams])
+
+  return <AuthErrorContent error={error} />
 }
