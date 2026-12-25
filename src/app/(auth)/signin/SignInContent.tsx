@@ -1,11 +1,9 @@
 'use client'
 
 import { signIn } from 'next-auth/react'
-import { useSearchParams } from 'next/navigation'
 
-export function SignInContent() {
-  const params = useSearchParams()
-  const callbackUrl = params.get('callbackUrl') || '/'
+export function SignInContent({ callbackUrl }: { callbackUrl?: string }) {
+  const url = callbackUrl || '/'
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
@@ -17,7 +15,7 @@ export function SignInContent() {
 
         <div className="space-y-4">
           <button
-            onClick={() => signIn('github', { callbackUrl })}
+            onClick={() => signIn('github', { callbackUrl: url })}
             className="flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
           >
             <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
@@ -42,7 +40,7 @@ export function SignInContent() {
               signIn('credentials', {
                 email: formData.get('email'),
                 password: formData.get('password'),
-                callbackUrl,
+                callbackUrl: url,
               })
             }}
             className="space-y-4"

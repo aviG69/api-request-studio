@@ -1,18 +1,10 @@
-'use client'
-
-import { useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
 import { AuthErrorContent } from './AuthErrorContent'
 
-export const dynamic = 'force-dynamic'
+interface PageProps {
+  searchParams: { error?: string }
+}
 
-export default function AuthErrorPage() {
-  const searchParams = useSearchParams()
-  const [error, setError] = useState<string>('Default')
-
-  useEffect(() => {
-    setError(searchParams.get('error') || 'Default')
-  }, [searchParams])
-
+export default function AuthErrorPage({ searchParams }: PageProps) {
+  const error = searchParams.error || 'Default'
   return <AuthErrorContent error={error} />
 }

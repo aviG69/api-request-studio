@@ -1,12 +1,10 @@
 'use client'
 
 import { signIn } from 'next-auth/react'
-import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 
-export function SignUpContent() {
-  const params = useSearchParams()
-  const callbackUrl = params.get('callbackUrl') || '/'
+export function SignUpContent({ callbackUrl }: { callbackUrl?: string }) {
+  const url = callbackUrl || '/'
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -35,7 +33,7 @@ export function SignUpContent() {
     const result = await signIn('credentials', {
       email,
       password,
-      callbackUrl,
+      callbackUrl: url,
       redirect: false,
     })
 
@@ -55,7 +53,7 @@ export function SignUpContent() {
 
         <div className="space-y-4">
           <button
-            onClick={() => signIn('github', { callbackUrl })}
+            onClick={() => signIn('github', { callbackUrl: url })}
             disabled={loading}
             className="flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
           >
