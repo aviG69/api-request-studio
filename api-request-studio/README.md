@@ -287,7 +287,7 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 
 <div align="center">
 
-**Built by API Request Studio**
+**Built by [aviG69](https://github.com/aviG69)**
 
 [Star this repo](https://github.com/aviG69/api-request-studio/stargazers) • [Fork it](https://github.com/aviG69/api-request-studio/fork) • [Report Bug](https://github.com/aviG69/api-request-studio/issues)
 
