@@ -40,6 +40,9 @@ export interface Request {
   order: number
   createdAt: string
   updatedAt: string
+  environmentVariables?: Array<{ key: string; value: string }>
+  collectionVariables?: Array<{ key: string; value: string }>
+  requestVariables?: Array<{ key: string; value: string }>
 }
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS'

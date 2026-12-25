@@ -1,12 +1,13 @@
 'use client'
 
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { useWorkspaces } from '@/hooks/use-workspaces'
 import { CollectionTree } from '@/components/sidebar/CollectionTree'
 import { Divider } from '@/components/ui/divider'
 
 export default function WorkspaceDashboardPage() {
   const params = useParams()
+  const router = useRouter()
   const workspaceSlug = params.workspaceSlug as string
 
   const { data: workspaces } = useWorkspaces()
@@ -23,6 +24,10 @@ export default function WorkspaceDashboardPage() {
     )
   }
 
+  const handleSelectRequest = (requestId: string) => {
+    router.push(`/w/${workspaceSlug}/request/${requestId}`)
+  }
+
   return (
     <div className="h-full flex">
       <div className="w-80 border-r flex flex-col">
@@ -30,7 +35,10 @@ export default function WorkspaceDashboardPage() {
           <h2 className="text-lg font-semibold">{workspace.name}</h2>
           <p className="text-sm text-muted-foreground truncate">{workspace.description || 'No description'}</p>
         </div>
-        <CollectionTree workspaceId={workspaceId!} />
+        <CollectionTree
+          workspaceId={workspaceId!}
+          onSelectRequest={handleSelectRequest}
+        />
       </div>
 
       <Divider className="hidden lg:block" />

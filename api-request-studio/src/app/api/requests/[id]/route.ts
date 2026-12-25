@@ -31,7 +31,12 @@ export async function GET(
   const request = await prisma.request.findUnique({
     where: { id },
     include: {
-      collection: { include: { workspace: { include: { members: true } } } },
+      collection: {
+        include: {
+          workspace: { include: { members: true } },
+          variables: true,
+        },
+      },
     },
   })
 
@@ -60,7 +65,14 @@ export async function PATCH(
 
   const request = await prisma.request.findUnique({
     where: { id },
-    include: { collection: { include: { workspace: { include: { members: true } } } } },
+    include: {
+      collection: {
+        include: {
+          workspace: { include: { members: true } },
+          variables: true,
+        },
+      },
+    },
   })
 
   if (!request) {
@@ -103,7 +115,14 @@ export async function DELETE(
 
   const request = await prisma.request.findUnique({
     where: { id },
-    include: { collection: { include: { workspace: { include: { members: true } } } } },
+    include: {
+      collection: {
+        include: {
+          workspace: { include: { members: true } },
+          variables: true,
+        },
+      },
+    },
   })
 
   if (!request) {

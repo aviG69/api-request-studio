@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
+import { interpolate, buildContext, extractVariables } from '@/lib/variable-interpolation'
 import type { Request, HttpMethod, BodyType } from '@/types/collection'
 
 interface RequestBuilderProps {
@@ -51,12 +52,48 @@ export function RequestBuilder({ requestId }: RequestBuilderProps) {
 
     setIsExecuting(true)
     try {
+      // Build variable context from request, collection, and environment scopes
+      const context = buildContext({
+        environmentVariables: request.environmentVariables,
+        collectionVariables: request.collectionVariables,
+        requestVariables: request.requestVariables,
+      })
+
+      // Interpolate URL
+      const { result: interpolatedUrl } = interpolate(url, context)
+
+      // Interpolate headers
+      const interpolatedHeaders = (request?.headers || []).map((h: { key: string; value: string; enabled: boolean }) => {
+        const { result } = interpolate(h.value, context)
+        return { ...h, value: result }
+      })
+
+      // Interpolate query params
+      const interpolatedQueryParams = (request?.queryParams || []).map((p: { key: string; value: string; enabled: boolean }) => {
+        const { result } = interpolate(p.value, context)
+        return { ...p, value: result }
+      })
+
+      // Interpolate body (JSON string)
+      let interpolatedBody = request?.body
+      if (request?.bodyType === 'JSON' && typeof request.body === 'string') {
+        try {
+          const { result } = interpolate(request.body, context)
+          interpolatedBody = JSON.parse(result)
+        } catch {
+          // Keep original if interpolation produces invalid JSON
+        }
+      } else if (request?.bodyType === 'RAW' && typeof request.body === 'string') {
+        const { result } = interpolate(request.body, context)
+        interpolatedBody = result
+      }
+
       const result = await executeRequest.mutateAsync({
         method,
-        url,
-        headers: request?.headers || [],
-        queryParams: request?.queryParams || [],
-        body: request?.body,
+        url: interpolatedUrl,
+        headers: interpolatedHeaders,
+        queryParams: interpolatedQueryParams,
+        body: interpolatedBody,
         bodyType: request?.bodyType || 'NONE',
         auth: request?.auth,
         settings: request?.settings,

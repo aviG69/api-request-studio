@@ -1,6 +1,8 @@
 import { Suspense } from 'react'
 import { AuthErrorContentWrapper } from './AuthErrorContentWrapper'
 
+export const dynamic = 'force-dynamic'
+
 export default function AuthErrorPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const promise = searchParams.then((params) => params.error || 'Default')
 
