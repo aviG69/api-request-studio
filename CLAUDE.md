@@ -272,6 +272,30 @@ Always use `--legacy-peer-deps` when installing new packages.
 - Config via CSS variables, not tailwind.config.js
 - See `globals.css` for theme customization
 
+### Session persistence after sign-in (Credentials provider)
+If signing in works but the app "forgets" the user (`/api/auth/session` returns `null`, homepage stays unauthenticated), the cause is a session-strategy mismatch:
+
+- `@auth/prisma-adapter` forces `session.strategy = "database"` by default, which looks sessions up in the DB `Session` table.
+- The **Credentials provider always issues JWT tokens**, so a DB-backed session strategy can never find the session → sign-in appears to succeed but `useSession()` returns `null`.
+
+**Fix** (in `src/lib/auth.ts`): explicitly set JWT sessions and map `id`/`sub` through the callbacks:
+
+```ts
+session: { strategy: 'jwt' },
+callbacks: {
+  async jwt({ token, user }) {
+    if (user) token.id = user.id
+    return token
+  },
+  async session({ session, token }) {
+    if (session.user) session.user.id = token.sub as string
+    return session
+  },
+},
+```
+
+`pages: { signIn: '/auth/signin', error: '/auth/error' }` and `trustHost: true` are also required for the Credentials provider and production callback URLs.
+
 ---
 
 ## Environment Variables
@@ -304,6 +328,9 @@ The project is deployed to Vercel at `https://api-request-studio.vercel.app`.
 
 ### Auto-deploy
 Vercel is connected to the GitHub repo (`aviG69/api-request-studio`). Pushing to `master` triggers an automatic production deployment — no manual `vercel deploy` needed.
+
+### Production URL
+`https://api-request-studio.vercel.app` is the sole production alias. The old `dih-henna.vercel.app` alias was removed; it is not re-added on deploys.
 
 ### Sign up / sign in on production
 Auth works at `https://api-request-studio.vercel.app/auth/signin` and `/auth/signup` with email/password (Credentials provider). Environment variables on Vercel are set:
