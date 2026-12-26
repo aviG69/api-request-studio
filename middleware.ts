@@ -16,7 +16,7 @@ export default async function middleware(req: NextRequest) {
 
   // Redirect authenticated users away from auth pages
   if (pathname.startsWith('/auth/') && token) {
-    return NextResponse.redirect(new URL('/w', req.nextUrl.origin))
+    return NextResponse.redirect(new URL('/', req.nextUrl.origin))
   }
 
   return NextResponse.next()
