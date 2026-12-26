@@ -38,7 +38,7 @@ export function SignUpContent({ callbackUrl }: { callbackUrl?: string }) {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password, callbackUrl: url }),
+        body: JSON.stringify({ name, email, password }),
       })
 
       const data = await res.json()
@@ -50,16 +50,25 @@ export function SignUpContent({ callbackUrl }: { callbackUrl?: string }) {
       }
 
       // Auto sign in after successful registration
-      const result = await signIn('credentials', {
-        email,
-        password,
-        callbackUrl: url,
-        redirect: false,
-      })
+      try {
+        const result = await signIn('credentials', {
+          email,
+          password,
+          callbackUrl: url,
+          redirect: false,
+        })
 
-      if (result?.error) {
-        setError(result.error)
+        if (result?.error) {
+          setError(result.error)
+          setLoading(false)
+          return
+        }
+      } catch {
+        // If auto sign-in fails (e.g. CSRF), redirect to signin page with email pre-filled
         setLoading(false)
+        if (typeof window !== 'undefined') {
+          window.location.href = `/auth/signin?email=${encodeURIComponent(email)}&registered=1`
+        }
         return
       }
 
