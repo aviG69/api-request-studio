@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **API Request Studio** — A Postman/Insomnia alternative built as a modern web application.
 
 - **Stack**: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4 + shadcn/ui components
-- **Database**: PostgreSQL via Prisma ORM (Neon/Vercel Postgres for serverless)
+- **Database**: PostgreSQL via Prisma ORM (Supabase for production, local/Neon for dev)
 - **Auth**: NextAuth.js v5 (beta) with GitHub + Credentials providers
 - **Real-time**: Socket.io for team collaboration
 - **Deployment**: Vercel (native Next.js support)
@@ -45,6 +45,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### ✅ Completed (Milestone 4: Request Execution)
 - [x] Request execution API route (with timing breakdown, history auto-save)
 - [x] Auth pages build fix (force-dynamic, client-side searchParams)
+- [x] Auth pages styled to match homepage theme (shadcn/ui Card/Button/Input/Label)
+- [x] Input text visibility fix (added text-foreground to Input/Textarea)
 
 ### 🔄 In Progress (Milestone 5: Response Viewer)
 - [ ] Response viewer UI polish (components exist, needs refinement)
@@ -89,7 +91,7 @@ npm install --legacy-peer-deps  # Install dependencies (use legacy peer deps for
 ```
 src/
 ├── app/                    # Next.js App Router pages
-│   ├── (auth)/            # Auth group (signin, signup, callback)
+│   ├── auth/              # Auth pages (signin, signup, error)
 │   ├── (dashboard)/       # Protected dashboard routes
 │   │   ├── w/[workspaceSlug]/  # Workspace-scoped routes
 │   │   │   ├── collection/[id]/   # Collection view
@@ -201,7 +203,7 @@ Run `npm run db:studio` to explore the schema visually.
 | `lib/code-generation.ts` | Code generation for 10+ targets |
 | `lib/import-export.ts` | Postman/OpenAPI/HAR/cURL parsers |
 | `components/providers/*` | Theme, Auth, Query, Socket providers |
-| `middleware.ts` | Auth protection (TODO: create) |
+| `middleware.ts` | Auth protection (created) |
 
 ---
 
@@ -236,9 +238,10 @@ npm run test:e2e     # Playwright (when configured)
 3. Deploy — preview deployments on every PR
 
 ### Database
-- **Dev**: Local PostgreSQL or Neon dev branch
-- **Prod**: Neon / Vercel Postgres / Supabase
-- Run migrations: `npx prisma migrate deploy` (in Vercel build step or separate)
+- **Dev**: Local PostgreSQL or Supabase (via `DATABASE_URL` in `.env`)
+- **Prod**: Supabase Postgres (provisioned via Vercel Marketplace: `supabase-aqua-envelope`)
+- Run migrations: `npx prisma db push` (dev) or `npx prisma migrate deploy` (production build step)
+- Connection string: use `POSTGRES_PRISMA_URL` (pooled, port 6543) as `DATABASE_URL` for Prisma + Vercel Functions
 
 ---
 
@@ -274,7 +277,7 @@ Always use `--legacy-peer-deps` when installing new packages.
 Create `.env` from `.env.example`:
 
 ```env
-DATABASE_URL="postgresql://..."
+DATABASE_URL="postgresql://..."          # Supabase pooled connection (POSTGRES_PRISMA_URL)
 NEXTAUTH_SECRET="..."
 NEXTAUTH_URL="http://localhost:3000"
 GITHUB_CLIENT_ID="..."
@@ -284,6 +287,11 @@ EMAIL_SERVER_PORT="465"
 EMAIL_SERVER_USER="resend"
 EMAIL_SERVER_PASSWORD="..."
 EMAIL_FROM="noreply@yourdomain.com"
+
+# Supabase (auto-provisioned via Vercel Marketplace)
+NEXT_PUBLIC_SUPABASE_URL="https://<project-ref>.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="..."
+SUPABASE_SERVICE_ROLE_KEY="..."
 ```
 
 ---
@@ -295,24 +303,22 @@ The project is deployed to Vercel at `https://api-request-studio.vercel.app`.
 ### Auto-deploy
 Vercel is connected to the GitHub repo (`aviG69/api-request-studio`). Pushing to `master` triggers an automatic production deployment — no manual `vercel deploy` needed.
 
-### Sign up / sign in broken on production
-The homepage loads, but auth pages (sign up, sign in) and database-dependent features fail because several environment variables on Vercel are still **placeholders**:
+### Sign up / sign in on production
+Auth works at `https://api-request-studio.vercel.app/auth/signin` and `/auth/signup` with email/password (Credentials provider). Environment variables on Vercel are set:
+- `DATABASE_URL` — Supabase pooled connection string ✅
+- `NEXTAUTH_URL` — `https://api-request-studio.vercel.app` ✅
+- `NEXTAUTH_SECRET` — Random signing key ✅
 
-| Variable | Current value | Needed |
-|----------|--------------|--------|
-| `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/postgres` (placeholder) | Real Neon/Vercel Postgres connection string |
-| `GITHUB_CLIENT_ID` | `your-github-client-id` (placeholder) | Real GitHub OAuth app client ID |
-| `GITHUB_CLIENT_SECRET` | `your-github-client-secret` (placeholder) | Real GitHub OAuth app client secret |
-| `EMAIL_SERVER_PASSWORD` | `your-smtp-password` (placeholder) | Real SMTP password |
-| `EMAIL_FROM` | `noreply@yourdomain.com` (placeholder) | Real sender email |
+GitHub OAuth (`GITHUB_CLIENT_ID`/`SECRET`) and SMTP email (`EMAIL_SERVER_*`) are optional — not needed for app-level email/password sign-in.
 
-Set real values in the Vercel dashboard (Project Settings → Environment Variables) or via `vercel env update <NAME> production --yes`.
+**Note:** NextAuth `pages.signIn` is set to `/auth/signin` (matching the actual route). Auth pages live in `src/app/auth/` (not a route group), so URLs are `/auth/signin`, `/auth/signup`, `/auth/error`.
 
 ### Deployment Protection
-Vercel Deployment Protection (`vercel_authentication`) is enabled on the project. This blocks unauthenticated access to the deployment. To make the site fully public, disable it in the Vercel dashboard or run:
-```
-vercel project protection disable <project-id> --protection-bypass --protection-bypass-secret <secret>
-```
+SSO protection is enabled (`ssoProtection`, deployment type `all_except_custom_domains`). This means:
+- **Custom domain** (`api-request-studio.vercel.app`) is **public** — no protection.
+- **Preview/deployment URLs** (`api-request-studio-*.avig69s-projects.vercel.app`) are **SSO-protected** — unauthenticated access is blocked.
+
+To make preview deployments public too, disable SSO protection in the Vercel dashboard (Project Settings → Protection) or via the Vercel CLI.
 
 ## Resources
 
