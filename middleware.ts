@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server'
-import { auth } from '@/lib/auth'
+import { getToken } from 'next-auth/jwt'
 
-export default auth((req) => {
-  const session = req.auth
+export default async function middleware(req) {
+  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET })
   const { pathname } = req.nextUrl
 
   // Protect dashboard routes - require authentication
   if (pathname.startsWith('/w/') || pathname.startsWith('/settings')) {
-    if (!session?.user) {
+    if (!token) {
       const signInUrl = new URL('/auth/signin', req.nextUrl.origin)
       signInUrl.searchParams.set('callbackUrl', pathname)
       return NextResponse.redirect(signInUrl)
@@ -15,12 +15,12 @@ export default auth((req) => {
   }
 
   // Redirect authenticated users away from auth pages
-  if (pathname.startsWith('/auth/') && session?.user) {
+  if (pathname.startsWith('/auth/') && token) {
     return NextResponse.redirect(new URL('/w', req.nextUrl.origin))
   }
 
   return NextResponse.next()
-})
+}
 
 export const config = {
   matcher: ['/w/:path*', '/settings/:path*', '/auth/:path*'],
