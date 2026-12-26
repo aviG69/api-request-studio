@@ -1,24 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import { useCollections, useCreateCollection, useDeleteCollection, useReorderCollections } from '@/hooks/use-collections'
+import { useCollections, useCreateCollection, useReorderCollections } from '@/hooks/use-collections'
 import { CollectionTreeItem } from './CollectionTreeItem'
-import { Plus, Folder, FileText, MoreVertical, Trash2, Edit2, Copy, FolderPlus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
-import { useDndContext } from '@dnd-kit/core'
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { cn } from '@/lib/utils'
 import type { Collection } from '@/types/collection'
 
 interface CollectionTreeProps {
@@ -56,25 +47,23 @@ function CollectionNode({
 export function CollectionTree({ workspaceId, onSelectRequest, selectedRequestId }: CollectionTreeProps) {
   const { data: collections, isLoading } = useCollections(workspaceId)
   const createCollection = useCreateCollection()
-  const deleteCollection = useDeleteCollection()
   const reorderCollections = useReorderCollections()
 
   const [newCollectionName, setNewCollectionName] = useState('')
   const [newCollectionParentId, setNewCollectionParentId] = useState<string | undefined>()
   const [isCreating, setIsCreating] = useState(false)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [deletingId, setDeletingId] = useState<string | null>()
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor)
   )
 
-  const handleDragEnd = async (event: any) => {
+  const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event
     if (!over || active.id === over.id) return
 
-    const allCollections = collections?.flatMap((c: { id: string; children?: any[] }) => [c, ...(c.children || [])]) ?? []
+    const allCollections = collections?.flatMap((c: { id: string; children?: Collection[] }) => [c, ...(c.children || [])]) ?? []
     const activeCollection = allCollections.find((c: { id: string }) => c.id === active.id)
     const overCollection = allCollections.find((c: { id: string }) => c.id === over.id)
 
@@ -111,16 +100,6 @@ export function CollectionTree({ workspaceId, onSelectRequest, selectedRequestId
     }
   }
 
-  const handleDeleteCollection = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this collection and all its contents?')) return
-    setDeletingId(id)
-    try {
-      await deleteCollection.mutateAsync(id)
-    } finally {
-      setDeletingId(null)
-    }
-  }
-
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -130,7 +109,7 @@ export function CollectionTree({ workspaceId, onSelectRequest, selectedRequestId
   }
 
   const rootCollections = collections?.filter((c: { parentId?: string }) => !c.parentId) ?? []
-  const allCollections = collections?.flatMap((c: { id: string; children?: any[] }) => [c, ...(c.children || [])]) ?? []
+  const allCollections = collections?.flatMap((c: { id: string; children?: Collection[] }) => [c, ...(c.children || [])]) ?? []
 
   return (
     <div className="flex-1 overflow-y-auto p-3 space-y-4">
@@ -171,7 +150,7 @@ export function CollectionTree({ workspaceId, onSelectRequest, selectedRequestId
                 >
                   <option value="">None (Root level)</option>
                   {allCollections
-                    .filter((c: { requests?: any[]; children?: any[] }) => c.requests?.length === 0 || (c.children?.length ?? 0) > 0)
+                    .filter((c: Collection) => c.requests?.length === 0 || (c.children?.length ?? 0) > 0)
                     .map((c: { id: string; name: string }) => (
                       <option key={c.id} value={c.id}>
                         {c.name}

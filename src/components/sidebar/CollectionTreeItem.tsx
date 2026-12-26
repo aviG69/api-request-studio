@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { ChevronRight, ChevronDown, Folder, FolderOpen, FileText, MoreVertical, Trash2, Edit2, Copy, FolderPlus, FilePlus } from 'lucide-react'
+import { ChevronRight, ChevronDown, Folder, FolderOpen, FileText, MoreVertical, Trash2, Edit2, Copy, FilePlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -17,7 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 import type { Collection } from '@/types/collection'
-import { useCreateCollection, useUpdateCollection, useDeleteCollection } from '@/hooks/use-collections'
+import { useUpdateCollection, useDeleteCollection } from '@/hooks/use-collections'
 import { useCreateRequest } from '@/hooks/use-collections'
 
 interface CollectionTreeItemProps {
@@ -231,7 +231,7 @@ export function CollectionTreeItem({ collection, depth = 0, onSelectRequest, sel
               <select
                 id="request-method"
                 value={newRequestMethod}
-                onChange={(e) => setNewRequestMethod(e.target.value as any)}
+                onChange={(e) => setNewRequestMethod(e.target.value as 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE')}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <option value="GET">GET</option>

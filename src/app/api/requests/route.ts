@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
 const createRequestSchema = z.object({
@@ -17,7 +17,7 @@ const createRequestSchema = z.object({
   collectionId: z.string().cuid(),
 })
 
-export async function GET(_req: Request, _context: { params: Promise<{}> }) {
+export async function GET(_req: Request) {
   const session = await auth()
   if (!session?.user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -52,7 +52,7 @@ export async function GET(_req: Request, _context: { params: Promise<{}> }) {
   return NextResponse.json(requests)
 }
 
-export async function POST(_req: Request, _context: { params: Promise<{}> }) {
+export async function POST(_req: Request) {
   const session = await auth()
   if (!session?.user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+
 export function AuthErrorContent({ error }: { error: string }) {
 
   const errorMessages: Record<string, string> = {
@@ -31,18 +33,18 @@ export function AuthErrorContent({ error }: { error: string }) {
         <h1 className="text-center text-2xl font-bold text-gray-900 mb-2">Authentication Error</h1>
         <p className="text-center text-gray-600 mb-6">{message}</p>
         <div className="space-y-3">
-          <a
+          <Link
             href="/auth/signin"
             className="block w-full rounded-md bg-indigo-600 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-indigo-700 transition-colors"
           >
             Try Again
-          </a>
-          <a
+          </Link>
+          <Link
             href="/"
             className="block w-full rounded-md border border-gray-300 px-4 py-2.5 text-center text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
           >
             Go Home
-          </a>
+          </Link>
         </div>
       </div>
     </div>

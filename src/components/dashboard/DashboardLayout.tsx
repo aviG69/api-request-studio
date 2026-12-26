@@ -3,7 +3,6 @@
 import { ReactNode, useState } from 'react'
 import { Sidebar } from '@/components/sidebar/Sidebar'
 import { Header } from '@/components/header/Header'
-import { cn } from '@/lib/utils'
 
 interface DashboardLayoutProps {
   children: ReactNode

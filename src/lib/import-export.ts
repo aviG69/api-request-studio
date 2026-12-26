@@ -5,7 +5,18 @@
  * HAR, cURL, and Insomnia formats.
  */
 
-import type { Request, RequestHeader, RequestQueryParam, RequestAuth, RequestSettings, CollectionVariable } from '@/types/collection'
+import type {
+  Request,
+  RequestHeader,
+  RequestQueryParam,
+  RequestAuth,
+  RequestSettings,
+  CollectionVariable,
+  HttpMethod,
+  BodyType,
+} from '@/types/collection'
+
+type JsonObject = Record<string, unknown>
 
 export interface ImportResult {
   requests: Partial<Request>[]
@@ -24,7 +35,7 @@ export interface ExportFormat {
 /**
  * Import a Postman Collection v2.1 JSON.
  */
-export function importPostmanCollection(json: any): ImportResult {
+export function importPostmanCollection(json: unknown): ImportResult {
   const errors: string[] = []
   const requests: Partial<Request>[] = []
   const collections: ImportResult['collections'] = []
@@ -32,19 +43,20 @@ export function importPostmanCollection(json: any): ImportResult {
   const variables: CollectionVariable[] = []
 
   try {
-    const info = json.info || {}
-    const items = json.item || []
+    const data = json as JsonObject
+    const info = (data.info as JsonObject) || {}
+    const items = (data.item as JsonObject[]) || []
 
     // Parse variables from collection level
     const now = new Date().toISOString()
-    if (json.variable) {
-      json.variable.forEach((v: { key: string; value: string; description?: string }) => {
+    if (data.variable) {
+      ;(data.variable as JsonObject[]).forEach((v) => {
         variables.push({
           id: `var_${Math.random().toString(36).slice(2)}`,
-          key: v.key,
-          value: v.value,
+          key: String(v.key),
+          value: String(v.value ?? ''),
           type: 'DEFAULT',
-          description: v.description ?? null,
+          description: v.description ? String(v.description) : null,
           collectionId: '',
           createdAt: now,
           updatedAt: now,
@@ -55,22 +67,21 @@ export function importPostmanCollection(json: any): ImportResult {
     // Parse environments
     // Postman collections don't include environments directly, but we can note that
 
-    function processItem(item: any, collectionName: string): void {
+    function processItem(item: JsonObject, collectionName: string): void {
       if (item.item) {
         // This is a folder/collection
         const subCollection = {
-          name: item.name,
-          description: item.description || null,
+          name: String(item.name),
+          description: item.description ? String(item.description) : undefined,
           requests: [] as Partial<Request>[],
         }
-        item.item.forEach((sub: any) => processItem(sub, subCollection.name))
+        ;(item.item as JsonObject[]).forEach((sub) => processItem(sub, subCollection.name))
         collections.push(subCollection)
       } else if (item.request) {
         // This is a request
-        const req = item.request
-        const parsedRequest = parsePostmanRequest(req)
-        parsedRequest.name = item.name || 'Untitled Request'
-        parsedRequest.description = item.description || null
+        const parsedRequest = parsePostmanRequest(item.request as JsonObject)
+        parsedRequest.name = String(item.name || 'Untitled Request')
+        parsedRequest.description = item.description ? String(item.description) : null
         requests.push(parsedRequest)
 
         // Find the last collection and add request to it
@@ -81,7 +92,7 @@ export function importPostmanCollection(json: any): ImportResult {
       }
     }
 
-    items.forEach((item: any) => processItem(item, info.name || 'Collection'))
+    items.forEach((item) => processItem(item, String(info.name || 'Collection')))
 
     return { requests, collections, environments, variables, errors }
   } catch (error) {
@@ -93,65 +104,68 @@ export function importPostmanCollection(json: any): ImportResult {
 /**
  * Parse a single Postman request object.
  */
-function parsePostmanRequest(req: any): Partial<Request> {
-  const method = req.method || 'GET'
+function parsePostmanRequest(req: JsonObject): Partial<Request> {
+  const method = String(req.method || 'GET')
   const url = req.url
   let urlString = ''
   let queryParams: RequestQueryParam[] = []
 
   if (typeof url === 'string') {
     urlString = url
-  } else if (url && url.raw) {
-    urlString = url.raw
-    if (url.query) {
-      queryParams = url.query
-        .filter((q: any) => q.key)
-        .map((q: any) => ({
-          key: q.key,
-          value: q.value || '',
+  } else if (url && typeof url === 'object') {
+    const urlObj = url as { raw?: string; query?: JsonObject[] }
+    urlString = urlObj.raw || ''
+    if (urlObj.query) {
+      queryParams = urlObj.query
+        .filter((q) => String(q.key))
+        .map((q) => ({
+          key: String(q.key),
+          value: String(q.value || ''),
           enabled: q.disabled !== true,
         }))
     }
   }
 
-  const headers: RequestHeader[] = (req.header || []).map((h: { key: string; value: string; disabled?: boolean }) => ({
-    key: h.key,
-    value: h.value || '',
+  const headers: RequestHeader[] = ((req.header as JsonObject[]) || []).map((h) => ({
+    key: String(h.key),
+    value: String(h.value || ''),
     enabled: h.disabled !== true,
   }))
 
-  let body: any = undefined
+  let body: unknown = undefined
   let bodyType: string = 'NONE'
 
   if (req.body) {
-    if (req.body.raw) {
+    const reqBody = req.body as JsonObject
+    if (reqBody.raw) {
       bodyType = 'RAW'
-      body = req.body.raw
-    } else if (req.body.formdata) {
+      body = reqBody.raw
+    } else if (reqBody.formdata) {
       bodyType = 'FORM_DATA'
       body = {}
-      req.body.formdata.forEach((f: { key: string; value: string; type?: string }) => {
-        body[f.key] = f.value || ''
+      ;(reqBody.formdata as JsonObject[]).forEach((f) => {
+        ;(body as Record<string, unknown>)[String(f.key)] = String(f.value || '')
       })
-    } else if (req.body.urlencoded) {
+    } else if (reqBody.urlencoded) {
       bodyType = 'URLENCODED'
       body = {}
-      req.body.urlencoded.forEach((f: { key: string; value: string }) => {
-        body[f.key] = f.value || ''
+      ;(reqBody.urlencoded as JsonObject[]).forEach((f) => {
+        ;(body as Record<string, unknown>)[String(f.key)] = String(f.value || '')
       })
-    } else if (req.body.graphql) {
+    } else if (reqBody.graphql) {
       bodyType = 'GRAPHQL'
+      const graphql = reqBody.graphql as JsonObject
       body = {
-        query: req.body.graphql.query || '',
-        variables: req.body.graphql.variables || {},
+        query: String(graphql.query || ''),
+        variables: graphql.variables || {},
       }
-    } else if (req.body.options) {
+    } else if (reqBody.options) {
       // File/binary - not supported in import
       bodyType = 'BINARY'
     }
   }
 
-  const auth: RequestAuth | null = parsePostmanAuth(req.auth)
+  const auth: RequestAuth | null = parsePostmanAuth((req.auth as JsonObject) || null)
   const settings: RequestSettings = {
     timeout: 30000,
     followRedirects: true,
@@ -159,12 +173,12 @@ function parsePostmanRequest(req: any): Partial<Request> {
   }
 
   return {
-    method: method as any,
+    method: method as HttpMethod,
     url: urlString,
     headers,
     queryParams,
     body,
-    bodyType: bodyType as any,
+    bodyType: bodyType as BodyType,
     auth,
     settings,
   }
@@ -173,41 +187,41 @@ function parsePostmanRequest(req: any): Partial<Request> {
 /**
  * Parse Postman auth object.
  */
-function parsePostmanAuth(auth: any): RequestAuth | null {
+function parsePostmanAuth(auth: JsonObject | null): RequestAuth | null {
   if (!auth) return null
 
   switch (auth.type) {
     case 'bearer':
       return {
         type: 'bearer',
-        bearer: { token: auth.bearer?.[0]?.value || '' },
+        bearer: { token: String((auth.bearer as JsonObject[])?.[0]?.value || '') },
       }
     case 'basic':
-      const user = auth.basic?.[0]?.user || ''
-      const pass = auth.basic?.[0]?.password || ''
+      const user = String((auth.basic as JsonObject[])?.[0]?.user || '')
+      const pass = String((auth.basic as JsonObject[])?.[0]?.password || '')
       return { type: 'basic', basic: { username: user, password: pass } }
     case 'apikey':
       return {
         type: 'api_key',
         apiKey: {
-          key: auth.apikey?.[0]?.key || '',
-          value: auth.apikey?.[0]?.value || '',
-          addTo: (auth.apikey?.[0]?.in === 'query' ? 'query' : 'header') as 'header' | 'query',
+          key: String((auth.apikey as JsonObject[])?.[0]?.key || ''),
+          value: String((auth.apikey as JsonObject[])?.[0]?.value || ''),
+          addTo: ((auth.apikey as JsonObject[])?.[0]?.in === 'query' ? 'query' : 'header') as 'header' | 'query',
         },
       }
     case 'digest':
       return {
         type: 'digest',
         digest: {
-          username: auth.digest?.[0]?.user || '',
-          password: auth.digest?.[0]?.password || '',
+          username: String((auth.digest as JsonObject[])?.[0]?.user || ''),
+          password: String((auth.digest as JsonObject[])?.[0]?.password || ''),
         },
       }
     case 'oauth2':
       return {
         type: 'oauth2',
         oauth2: {
-          accessToken: auth.oauth2?.[0]?.accessToken || '',
+          accessToken: String((auth.oauth2 as JsonObject[])?.[0]?.accessToken || ''),
         },
       }
     default:
@@ -218,7 +232,7 @@ function parsePostmanAuth(auth: any): RequestAuth | null {
 /**
  * Import OpenAPI 3.0/3.1 spec.
  */
-export function importOpenAPI(json: any): ImportResult {
+export function importOpenAPI(json: unknown): ImportResult {
   const errors: string[] = []
   const requests: Partial<Request>[] = []
   const collections: ImportResult['collections'] = []
@@ -226,18 +240,17 @@ export function importOpenAPI(json: any): ImportResult {
   const variables: CollectionVariable[] = []
 
   try {
-    const openapi = json.openapi || json.swagger || ''
-    const isOpenAPI3 = openapi.startsWith('3.')
-    const paths = json.paths || {}
-    const servers = json.servers || []
-    const baseUrl = servers.length > 0 ? servers[0].url : ''
+    const data = json as JsonObject
+    const paths = (data.paths as Record<string, JsonObject>) || {}
+    const servers = (data.servers as JsonObject[]) || []
+    const baseUrl = servers.length > 0 ? String((servers[0] as JsonObject).url || '') : ''
 
-    Object.entries(paths).forEach(([path, pathItem]: [string, any]) => {
+    Object.entries(paths).forEach(([path, pathItem]: [string, JsonObject]) => {
       if (!pathItem || typeof pathItem !== 'object') return
 
       const methods = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options']
       methods.forEach((method) => {
-        const op = pathItem[method]
+        const op = pathItem[method] as JsonObject | undefined
         if (!op) return
 
         const url = baseUrl + path
@@ -247,45 +260,45 @@ export function importOpenAPI(json: any): ImportResult {
         ]
 
         const queryParams: RequestQueryParam[] = []
-        ;(op.parameters || []).forEach((param: any) => {
+        ;(op.parameters as JsonObject[]).forEach((param) => {
           if (param.in === 'query') {
             queryParams.push({
-              key: param.name,
+              key: String(param.name),
               value: '',
               enabled: true,
             })
           } else if (param.in === 'header') {
             headers.push({
-              key: param.name,
+              key: String(param.name),
               value: '',
               enabled: true,
             })
           }
         })
 
-        let body: any = undefined
+        let body: unknown = undefined
         let bodyType: string = 'NONE'
 
         if (op.requestBody) {
-          const content = op.requestBody.content || {}
-          if (content['application/json']) {
+          const content = (op.requestBody as JsonObject).content as Record<string, unknown> | undefined
+          if (content?.['application/json']) {
             bodyType = 'JSON'
             body = {}
-          } else if (content['application/x-www-form-urlencoded']) {
+          } else if (content?.['application/x-www-form-urlencoded']) {
             bodyType = 'URLENCODED'
             body = {}
           }
         }
 
         requests.push({
-          name: op.summary || `${method.toUpperCase()} ${path}`,
-          description: op.description || null,
-          method: method.toUpperCase() as any,
+          name: String(op.summary || `${method.toUpperCase()} ${path}`),
+          description: op.description ? String(op.description) : null,
+          method: method.toUpperCase() as HttpMethod,
           url,
           headers,
           queryParams,
           body,
-          bodyType: bodyType as any,
+          bodyType: bodyType as BodyType,
           auth: null,
           settings: {
             timeout: 30000,
@@ -296,10 +309,11 @@ export function importOpenAPI(json: any): ImportResult {
       })
     })
 
-    const collectionName = json.info?.title || 'OpenAPI Import'
+    const info = (data.info as JsonObject) || {}
+    const collectionName = String(info.title || 'OpenAPI Import')
     collections.push({
       name: collectionName,
-      description: json.info?.description || null,
+      description: info.description ? String(info.description) : undefined,
       requests,
     })
 
@@ -313,7 +327,7 @@ export function importOpenAPI(json: any): ImportResult {
 /**
  * Import HAR (HTTP Archive) format.
  */
-export function importHAR(json: any): ImportResult {
+export function importHAR(json: unknown): ImportResult {
   const errors: string[] = []
   const requests: Partial<Request>[] = []
   const collections: ImportResult['collections'] = []
@@ -321,51 +335,53 @@ export function importHAR(json: any): ImportResult {
   const variables: CollectionVariable[] = []
 
   try {
-    const entries = json.log?.entries || []
+    const data = json as JsonObject
+    const entries = ((data.log as JsonObject)?.entries as JsonObject[]) || []
 
-    entries.forEach((entry: any) => {
-      const request = entry.request
-      const headers: RequestHeader[] = (request.headers || []).map((h: { name: string; value: string }) => ({
-        key: h.name,
-        value: h.value,
+    entries.forEach((entry) => {
+      const request = (entry.request as JsonObject) || {}
+      const headers: RequestHeader[] = ((request.headers as JsonObject[]) || []).map((h) => ({
+        key: String(h.name),
+        value: String(h.value),
         enabled: true,
       }))
 
-      const queryParams: RequestQueryParam[] = (request.queryString || []).map((q: { name: string; value: string }) => ({
-        key: q.name,
-        value: q.value,
+      const queryParams: RequestQueryParam[] = ((request.queryString as JsonObject[]) || []).map((q) => ({
+        key: String(q.name),
+        value: String(q.value),
         enabled: true,
       }))
 
-      let body: any = undefined
+      let body: unknown = undefined
       let bodyType: string = 'NONE'
 
-      if (request.postData) {
-        const mimeType = request.postData.mimeType || ''
+      const postData = (request.postData as JsonObject) || {}
+      if (postData.mimeType) {
+        const mimeType = String(postData.mimeType)
         if (mimeType.includes('application/json')) {
           bodyType = 'JSON'
-          body = request.postData.text ? JSON.parse(request.postData.text) : {}
+          body = postData.text ? JSON.parse(String(postData.text)) : {}
         } else if (mimeType.includes('application/x-www-form-urlencoded')) {
           bodyType = 'URLENCODED'
           body = {}
-          request.postData.params?.forEach((p: { name: string; value: string }) => {
-            body[p.name] = p.value
+          ;((postData.params as JsonObject[]) || []).forEach((p) => {
+            ;(body as Record<string, unknown>)[String(p.name)] = String(p.value)
           })
         } else {
           bodyType = 'RAW'
-          body = request.postData.text || ''
+          body = postData.text ? String(postData.text) : ''
         }
       }
 
       requests.push({
-        name: request.url || 'Untitled Request',
+        name: String(request.url || 'Untitled Request'),
         description: null,
-        method: request.method || 'GET',
-        url: request.url || '',
+        method: String(request.method || 'GET') as HttpMethod,
+        url: String(request.url || ''),
         headers,
         queryParams,
         body,
-        bodyType: bodyType as any,
+        bodyType: bodyType as BodyType,
         auth: null,
         settings: {
           timeout: 30000,
@@ -427,7 +443,7 @@ export function importCurl(curlCommand: string): ImportResult {
     }
 
     // Extract data
-    let body: any = undefined
+    let body: unknown = undefined
     let bodyType: string = 'NONE'
 
     const dataMatch = trimmed.match(/--data(?:-raw)?\s+"([^"]+)"/)
@@ -447,19 +463,21 @@ export function importCurl(curlCommand: string): ImportResult {
       body = {}
       urlEncodedMatch[1].split('&').forEach((pair) => {
         const [key, value] = pair.split('=')
-        if (key) body[key] = value || ''
+        if (key) {
+          ;(body as Record<string, unknown>)[key] = value || ''
+        }
       })
     }
 
     requests.push({
       name: url || 'cURL Import',
       description: null,
-      method: method as any,
+      method: method as HttpMethod,
       url,
       headers,
       queryParams: [],
       body,
-      bodyType: bodyType as any,
+      bodyType: bodyType as BodyType,
       auth: null,
       settings: {
         timeout: 30000,
@@ -528,19 +546,19 @@ export function exportPostmanCollection(
 /**
  * Convert internal auth format to Postman auth format.
  */
-function convertAuthToPostman(auth: RequestAuth): any {
+function convertAuthToPostman(auth: RequestAuth): Record<string, unknown> | null {
   switch (auth.type) {
     case 'bearer':
       return {
         type: 'bearer',
-        bearer: [{ key: 'token', value: auth.bearer?.token || '' }],
+        bearer: [{ key: 'token', value: String(auth.bearer?.token || '') }],
       }
     case 'basic':
       return {
         type: 'basic',
         basic: [
-          { key: 'user', value: auth.basic?.username || '' },
-          { key: 'password', value: auth.basic?.password || '' },
+          { key: 'user', value: String(auth.basic?.username || '') },
+          { key: 'password', value: String(auth.basic?.password || '') },
         ],
       }
     case 'api_key':
@@ -549,9 +567,9 @@ function convertAuthToPostman(auth: RequestAuth): any {
         apikey: [
           {
             key: 'key',
-            value: auth.apiKey?.key || '',
+            value: String(auth.apiKey?.key || ''),
           },
-          { key: 'value', value: auth.apiKey?.value || '' },
+          { key: 'value', value: String(auth.apiKey?.value || '') },
           { key: 'in', value: auth.apiKey?.addTo === 'query' ? 'query' : 'header' },
         ],
       }
@@ -559,8 +577,8 @@ function convertAuthToPostman(auth: RequestAuth): any {
       return {
         type: 'digest',
         digest: [
-          { key: 'user', value: auth.digest?.username || '' },
-          { key: 'password', value: auth.digest?.password || '' },
+          { key: 'user', value: String(auth.digest?.username || '') },
+          { key: 'password', value: String(auth.digest?.password || '') },
         ],
       }
     default:
@@ -575,7 +593,7 @@ export function exportOpenAPI(
   requests: Request[],
   collectionName: string = 'API Request Studio',
 ): string {
-  const paths: Record<string, any> = {}
+  const paths: Record<string, JsonObject> = {}
 
   requests.forEach((req) => {
     const path = req.url.replace(/\{[^}]+\}/g, '{$1}')
@@ -646,7 +664,7 @@ export function exportHAR(
           startedDateTime: new Date().toISOString(),
         },
       ],
-      entries: requests.map((req, index) => ({
+      entries: requests.map((req) => ({
         pageref: 'page_1',
         startedDateTime: new Date().toISOString(),
         request: {

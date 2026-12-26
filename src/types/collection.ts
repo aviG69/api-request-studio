@@ -32,7 +32,7 @@ export interface Request {
   url: string
   headers: RequestHeader[]
   queryParams: RequestQueryParam[]
-  body: any
+  body: unknown
   bodyType: BodyType
   auth: RequestAuth | null
   settings: RequestSettings

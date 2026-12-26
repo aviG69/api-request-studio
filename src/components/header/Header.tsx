@@ -1,7 +1,7 @@
 'use client'
 
 import { ReactNode } from 'react'
-import { Menu, Search, Bell, ChevronDown, LogOut, User, Settings, LayoutDashboard } from 'lucide-react'
+import { Menu, Search, Bell, LogOut, User, Settings, LayoutDashboard } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useSession, signOut } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
 import { WorkspaceSwitcher } from './WorkspaceSwitcher'
 
 interface HeaderProps {
@@ -23,6 +24,7 @@ interface HeaderProps {
 
 export function Header({ onMenuClick }: HeaderProps) {
   const { data: session } = useSession()
+  const router = useRouter()
 
   return (
     <header className="flex h-16 items-center justify-between border-b bg-background px-4">
@@ -75,11 +77,11 @@ export function Header({ onMenuClick }: HeaderProps) {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => window.location.href = '/settings'}>
+            <DropdownMenuItem onClick={() => router.push('/settings')}>
               <User className="mr-2 h-4 w-4" />
               Profile
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => window.location.href = '/settings'}>
+            <DropdownMenuItem onClick={() => router.push('/settings')}>
               <Settings className="mr-2 h-4 w-4" />
               Settings
             </DropdownMenuItem>

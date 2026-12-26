@@ -1,23 +1,22 @@
 'use client'
 
 import { useState } from 'react'
-import { Copy, Download, Search, Table, FileText, Maximize2, Minimize2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Table, FileText } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { cn } from '@/lib/utils'
 import { PrettyResponse } from './PrettyResponse'
 import { RawResponse } from './RawResponse'
 import { PreviewResponse } from './PreviewResponse'
 import { TableResponse } from './TableResponse'
-import { ResponseHeader } from './ResponseHeader'
-import { cn } from '@/lib/utils'
+import { ResponseHeader, type ResponseTiming } from './ResponseHeader'
 
 interface ResponseViewerProps {
   response: {
     status: number
     statusText: string
     headers: Record<string, string>
-    body: any
-    timing: any
+    body: unknown
+    timing: ResponseTiming
     responseTime: number
   }
 }

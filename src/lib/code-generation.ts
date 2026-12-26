@@ -135,15 +135,8 @@ function formatQueryParams(
 /**
  * Format body for the target language.
  */
-function formatBody(
-  body: any,
-  bodyType: string,
-  target: CodeGenTarget,
-  options: Required<CodeGenOptions>,
-): string | null {
+function formatBody(body: unknown, bodyType: string, target: CodeGenTarget): string | null {
   if (!body || bodyType === 'NONE') return null
-
-  const indent = ' '.repeat(options.indentSize)
 
   switch (target) {
     case 'curl':
@@ -153,13 +146,13 @@ function formatBody(
         case 'RAW':
           return `--data '${escapeString(typeof body === 'string' ? body : JSON.stringify(body), target)}'`
         case 'FORM_DATA':
-          return Object.entries(body)
+          return Object.entries(body as Record<string, unknown>)
             .map(([k, v]) => `-F "${k}=${v}"`)
             .join(' \\\n')
         case 'URLENCODED':
-          return `--data-urlencode '${new URLSearchParams(body).toString()}'`
+          return `--data-urlencode '${new URLSearchParams(body as Record<string, string>).toString()}'`
         case 'GRAPHQL':
-          return `--data '${JSON.stringify({ query: body.query, variables: body.variables })}'`
+          return `--data '${JSON.stringify({ query: (body as { query: unknown; variables: unknown }).query, variables: (body as { query: unknown; variables: unknown }).variables })}'`
         default:
           return null
       }
@@ -176,7 +169,7 @@ function formatBody(
         case 'URLENCODED':
           return `body: new URLSearchParams(${JSON.stringify(body)})`
         case 'GRAPHQL':
-          return `body: JSON.stringify(${JSON.stringify({ query: body.query, variables: body.variables })})`
+          return `body: JSON.stringify(${JSON.stringify({ query: (body as { query: unknown; variables: unknown }).query, variables: (body as { query: unknown; variables: unknown }).variables })})`
         default:
           return null
       }
@@ -190,7 +183,7 @@ function formatBody(
         case 'URLENCODED':
           return `data=${JSON.stringify(body)}`
         case 'GRAPHQL':
-          return `json=${JSON.stringify({ query: body.query, variables: body.variables })}`
+          return `json=${JSON.stringify({ query: (body as { query: unknown; variables: unknown }).query, variables: (body as { query: unknown; variables: unknown }).variables })}`
         default:
           return null
       }
@@ -202,9 +195,9 @@ function formatBody(
           return `body: strings.NewReader("${escapeString(typeof body === 'string' ? body : JSON.stringify(body), target)}")`
         case 'FORM_DATA':
         case 'URLENCODED':
-          return `body: strings.NewReader(${JSON.stringify(new URLSearchParams(body).toString())})`
+          return `body: strings.NewReader(${JSON.stringify(new URLSearchParams(body as Record<string, string>).toString())})`
         case 'GRAPHQL':
-          return `body: strings.NewReader(\`${JSON.stringify({ query: body.query, variables: body.variables })}\`)`
+          return `body: strings.NewReader(\`${JSON.stringify({ query: (body as { query: unknown; variables: unknown }).query, variables: (body as { query: unknown; variables: unknown }).variables })}\`)`
         default:
           return null
       }
@@ -216,7 +209,7 @@ function formatBody(
           return `.body(RequestBody.create(${JSON.stringify(body)}, MediaType.get("application/json")))`
         case 'FORM_DATA':
         case 'URLENCODED':
-          return `.body(RequestBody.create(${JSON.stringify(new URLSearchParams(body).toString())}, MediaType.get("application/x-www-form-urlencoded")))`
+          return `.body(RequestBody.create(${JSON.stringify(new URLSearchParams(body as Record<string, string>).toString())}, MediaType.get("application/x-www-form-urlencoded")))`
         default:
           return null
       }
@@ -240,7 +233,7 @@ function formatBody(
           return `.body(${JSON.stringify(body)})`
         case 'FORM_DATA':
         case 'URLENCODED':
-          return `.body(${JSON.stringify(new URLSearchParams(body).toString())})`
+          return `.body(${JSON.stringify(new URLSearchParams(body as Record<string, string>).toString())})`
         default:
           return null
       }
@@ -252,7 +245,7 @@ function formatBody(
           return `httpBody: ${JSON.stringify(body)}.data(using: .utf8)`
         case 'FORM_DATA':
         case 'URLENCODED':
-          return `httpBody: ${JSON.stringify(new URLSearchParams(body).toString())}.data(using: .utf8)`
+          return `httpBody: ${JSON.stringify(new URLSearchParams(body as Record<string, string>).toString())}.data(using: .utf8)`
         default:
           return null
       }
@@ -391,7 +384,7 @@ export function generateCode(
       const method = `-X ${request.method}`
       const headers = formatHeaders(request.headers, target, opts)
       const authPart = formatAuth(request.auth, target, opts)
-      const body = formatBody(request.body, request.bodyType, target, opts)
+      const body = formatBody(request.body, request.bodyType, target)
 
       const parts = [
         `curl ${method}`,
@@ -407,7 +400,7 @@ export function generateCode(
     case 'fetch': {
       const headersObj = formatHeaders(request.headers, target, opts)
       const authPart = formatAuth(request.auth, target, opts)
-      const body = formatBody(request.body, request.bodyType, target, opts)
+      const body = formatBody(request.body, request.bodyType, target)
 
       const initParts: string[] = [`method: '${request.method}'`]
       if (headersObj) initParts.push(headersObj)
@@ -421,7 +414,7 @@ export function generateCode(
     case 'axios': {
       const headersObj = formatHeaders(request.headers, target, opts)
       const authPart = formatAuth(request.auth, target, opts)
-      const body = formatBody(request.body, request.bodyType, target, opts)
+      const body = formatBody(request.body, request.bodyType, target)
 
       const configParts: string[] = [`method: '${request.method}'`, `url: '${escapedUrl}'`]
       if (headersObj) configParts.push(headersObj)
@@ -435,7 +428,7 @@ export function generateCode(
     case 'node': {
       const headersObj = formatHeaders(request.headers, target, opts)
       const authPart = formatAuth(request.auth, target, opts)
-      const body = formatBody(request.body, request.bodyType, target, opts)
+      const body = formatBody(request.body, request.bodyType, target)
 
       const optionsParts: string[] = [
         `method: '${request.method}'`,
@@ -450,7 +443,7 @@ export function generateCode(
     case 'python': {
       const headersObj = formatHeaders(request.headers, target, opts)
       const authPart = formatAuth(request.auth, target, opts)
-      const body = formatBody(request.body, request.bodyType, target, opts)
+      const body = formatBody(request.body, request.bodyType, target)
 
       const parts: string[] = [
         `import requests`,
@@ -469,7 +462,7 @@ export function generateCode(
     case 'go': {
       const headersPart = formatHeaders(request.headers, target, opts)
       const authPart = formatAuth(request.auth, target, opts)
-      const body = formatBody(request.body, request.bodyType, target, opts)
+      const body = formatBody(request.body, request.bodyType, target)
 
       return `req, _ := http.NewRequest("${request.method}", '${escapedUrl}', ${body || 'nil'})\n${headersPart ? headersPart + '\n' : ''}${authPart ? authPart + '\n' : ''}resp, _ := http.DefaultClient.Do(req)`
     }
@@ -477,7 +470,7 @@ export function generateCode(
     case 'java': {
       const headersPart = formatHeaders(request.headers, target, opts)
       const authPart = formatAuth(request.auth, target, opts)
-      const body = formatBody(request.body, request.bodyType, target, opts)
+      const body = formatBody(request.body, request.bodyType, target)
 
       return `Request request = new Request.Builder()\n${indent}.url('${escapedUrl}')\n${indent}.method('${request.method}', ${body || 'null'})\n${headersPart ? indent + headersPart.replace(/\n/g, `\n${indent}`) + '\n' : ''}${authPart ? indent + authPart + '\n' : ''}.build();`
     }
@@ -485,7 +478,7 @@ export function generateCode(
     case 'csharp': {
       const headersPart = formatHeaders(request.headers, target, opts)
       const authPart = formatAuth(request.auth, target, opts)
-      const body = formatBody(request.body, request.bodyType, target, opts)
+      const body = formatBody(request.body, request.bodyType, target)
 
       return `var client = new HttpClient();\n${headersPart ? headersPart + '\n' : ''}${authPart ? authPart + '\n' : ''}var response = await client.${request.method.toLowerCase()}Async('${escapedUrl}', ${body || 'null'});`
     }
@@ -493,7 +486,7 @@ export function generateCode(
     case 'rust': {
       const headersPart = formatHeaders(request.headers, target, opts)
       const authPart = formatAuth(request.auth, target, opts)
-      const body = formatBody(request.body, request.bodyType, target, opts)
+      const body = formatBody(request.body, request.bodyType, target)
 
       return `let client = reqwest::Client::new();\nlet res = client.${request.method.toLowerCase()}('${escapedUrl}')\n${headersPart ? indent + headersPart.replace(/\n/g, `\n${indent}`) + '\n' : ''}${authPart ? indent + authPart + '\n' : ''}${body ? indent + body + '\n' : ''}.send()\n    .await?;`
     }
@@ -501,7 +494,7 @@ export function generateCode(
     case 'swift': {
       const headersPart = formatHeaders(request.headers, target, opts)
       const authPart = formatAuth(request.auth, target, opts)
-      const body = formatBody(request.body, request.bodyType, target, opts)
+      const body = formatBody(request.body, request.bodyType, target)
 
       return `var request = URLRequest(url: URL(string: '${escapedUrl}')!)\nrequest.httpMethod = '${request.method}'\n${headersPart ? headersPart.replace(/\n/g, `\n${indent}`) + '\n' : ''}${authPart ? authPart + '\n' : ''}${body ? body + '\n' : ''}let (data, response) = try await URLSession.shared.data(for: request)`
     }
@@ -509,7 +502,7 @@ export function generateCode(
     case 'powershell': {
       const headersPart = formatHeaders(request.headers, target, opts)
       const authPart = formatAuth(request.auth, target, opts)
-      const body = formatBody(request.body, request.bodyType, target, opts)
+      const body = formatBody(request.body, request.bodyType, target)
 
       const headersHash = headersPart ? `@{\n${headersPart}\n${indent}}` : '$null'
       return `$headers = ${headersHash}\n${authPart ? authPart + '\n' : ''}Invoke-RestMethod -Method '${request.method}' -Uri '${escapedUrl}' -Headers $headers ${body ? `-Body '${body}'` : ''}`

@@ -1,26 +1,33 @@
 'use client'
 
-import { Copy, Download, Maximize2, Minimize2, Clock, Globe, Server } from 'lucide-react'
+import { Copy, Maximize2, Minimize2, Clock, Globe, Server } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+
+export interface ResponseTiming {
+  dns?: number
+  tcp?: number
+  tls?: number
+  ttfb?: number
+  download?: number
+}
 
 interface ResponseHeaderProps {
   response: {
     status: number
     statusText: string
     headers: Record<string, string>
-    timing: any
+    timing: ResponseTiming
     responseTime: number
-    body: any
+    body: unknown
   }
   onToggleExpand: () => void
   isExpanded: boolean

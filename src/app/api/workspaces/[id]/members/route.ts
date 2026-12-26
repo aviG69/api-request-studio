@@ -8,9 +8,6 @@ const inviteMemberSchema = z.object({
   role: z.enum(['ADMIN', 'EDITOR', 'VIEWER']).default('EDITOR'),
 })
 
-const updateMemberSchema = z.object({
-  role: z.enum(['ADMIN', 'EDITOR', 'VIEWER']),
-})
 
 export async function GET(
   _req: Request,

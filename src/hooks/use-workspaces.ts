@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import type { Workspace, WorkspaceMember } from '@/types/workspace'
+import type { Workspace } from '@/types/workspace'
 
 const api = {
   workspaces: {

@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
-import { z } from 'zod'
+import type { Prisma, HttpMethod } from '@prisma/client'
 
 export async function GET(req: Request) {
   const session = await auth()
@@ -35,7 +35,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  const where: any = {
+  const where: Prisma.RequestHistoryWhereInput = {
     workspaceId,
     userId: session.user.id,
   }
@@ -43,13 +43,13 @@ export async function GET(req: Request) {
   if (search) {
     where.OR = [
       { url: { contains: search, mode: 'insensitive' } },
-      { headers: { path: '$', string_contains: search } },
-      { body: { path: '$', string_contains: search } },
+      { headers: { path: ['$'], string_contains: search } },
+      { body: { path: ['$'], string_contains: search } },
     ]
   }
 
   if (method && method !== 'all') {
-    where.method = method
+    where.method = method as HttpMethod
   }
 
   if (status && status !== 'all') {

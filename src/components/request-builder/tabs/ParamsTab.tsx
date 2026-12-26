@@ -1,11 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, Trash2, Check, X } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
-import { cn } from '@/lib/utils'
 
 interface RequestQueryParam {
   key: string
@@ -33,7 +32,7 @@ export function ParamsTab({ queryParams, onUpdate }: ParamsTabProps) {
     setNewValue('')
   }
 
-  const updateParam = (index: number, field: keyof RequestQueryParam, value: any) => {
+  const updateParam = (index: number, field: keyof RequestQueryParam, value: RequestQueryParam[keyof RequestQueryParam]) => {
     const updated = [...params]
     updated[index] = { ...updated[index], [field]: value }
     setParams(updated)

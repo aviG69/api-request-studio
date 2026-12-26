@@ -83,7 +83,7 @@ export function SignInContent({ callbackUrl }: { callbackUrl?: string }) {
         </div>
 
         <p className="mt-6 text-center text-sm text-gray-600">
-          Don't have an account?{' '}
+          Don&rsquo;t have an account?{' '}
           <a href="/auth/signup" className="font-medium text-indigo-600 hover:text-indigo-500">
             Sign up
           </a>

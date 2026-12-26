@@ -1,17 +1,16 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
-import { Copy, Download, Maximize2, Minimize2, Image, Code, FileText } from 'lucide-react'
+import { useState } from 'react'
+import { Copy, Download, Image as ImageIcon, Code, FileText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 
 interface PreviewResponseProps {
-  data: any
+  data: unknown
   contentType: string
 }
 
 export function PreviewResponse({ data, contentType }: PreviewResponseProps) {
-  const [iframeKey, setIframeKey] = useState(0)
+  const [iframeKey] = useState(0)
 
   const isHtml = contentType.includes('text/html')
   const isImage = contentType.includes('image/')
@@ -54,7 +53,7 @@ export function PreviewResponse({ data, contentType }: PreviewResponseProps) {
 
   const renderPreview = () => {
     if (isImage) {
-      const imageUrl = typeof data === 'string' ? data : URL.createObjectURL(new Blob([data]))
+      const imageUrl = typeof data === 'string' ? data : URL.createObjectURL(new Blob([data as unknown as BlobPart]))
       return (
         <div className="flex items-center justify-center h-full p-4">
           <img
@@ -134,7 +133,7 @@ export function PreviewResponse({ data, contentType }: PreviewResponseProps) {
         </div>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           {isHtml && <Code className="h-4 w-4" />}
-          {isImage && <Image className="h-4 w-4" />}
+          {isImage && <ImageIcon className="h-4 w-4" />}
           {isXml && <FileText className="h-4 w-4" />}
           {isJson && <Code className="h-4 w-4" />}
           <span className="font-mono">{contentType || 'Unknown'}</span>

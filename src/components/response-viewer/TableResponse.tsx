@@ -1,26 +1,22 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { Copy, Download, ChevronLeft, ChevronRight, Search, Filter, Columns, ChevronUp, ChevronDown } from 'lucide-react'
+import { Copy, Download, ChevronLeft, ChevronRight, Columns, ChevronUp, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuCheckboxItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { cn } from '@/lib/utils'
 
 interface TableResponseProps {
-  data: any
+  data: unknown
 }
 
 export function TableResponse({ data }: TableResponseProps) {
   const [searchQuery, setSearchQuery] = useState('')
-  const [visibleColumns, setVisibleColumns] = useState<string[]>([])
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
   const pageSize = 50
@@ -37,11 +33,7 @@ export function TableResponse({ data }: TableResponseProps) {
     return Array.from(allKeys)
   }, [rows])
 
-  useMemo(() => {
-    if (visibleColumns.length === 0 && columns.length > 0) {
-      setVisibleColumns(columns)
-    }
-  }, [columns])
+  const [visibleColumns, setVisibleColumns] = useState<string[]>(columns)
 
   const filteredRows = useMemo(() => {
     if (!searchQuery) return rows

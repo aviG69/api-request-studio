@@ -14,17 +14,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
-import { interpolate, buildContext, extractVariables } from '@/lib/variable-interpolation'
-import type { Request, HttpMethod, BodyType } from '@/types/collection'
+import { interpolate, buildContext } from '@/lib/variable-interpolation'
+import type { Request, HttpMethod } from '@/types/collection'
 
 interface RequestBuilderProps {
   requestId: string
 }
 
 const HTTP_METHODS: HttpMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
-const BODY_TYPES: BodyType[] = ['NONE', 'JSON', 'FORM_DATA', 'URLENCODED', 'RAW', 'BINARY', 'GRAPHQL']
 
 const methodColors: Record<HttpMethod, string> = {
   GET: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
@@ -45,7 +44,14 @@ export function RequestBuilder({ requestId }: RequestBuilderProps) {
   const [url, setUrl] = useState(request?.url || '')
   const [activeTab, setActiveTab] = useState<'params' | 'auth' | 'headers' | 'body' | 'scripts'>('params')
   const [isExecuting, setIsExecuting] = useState(false)
-  const [response, setResponse] = useState<any>(null)
+  const [response, setResponse] = useState<{
+    status: number
+    statusText: string
+    headers: Record<string, string>
+    body: unknown
+    timing: { dns?: number; tcp?: number; tls?: number; ttfb?: number; download?: number }
+    responseTime: number
+  } | null>(null)
 
   const handleSend = async () => {
     if (!url.trim()) return

@@ -1,28 +1,42 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
-import { Copy, Download, Search, Maximize2, Minimize2 } from 'lucide-react'
+import { useState, useRef } from 'react'
+import { Copy, Download, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Editor } from '@monaco-editor/react'
 
+interface MonacoRange {
+  getEndPosition: () => { lineNumber: number; column: number }
+}
+interface MonacoModel {
+  getPositionAt: (offset: number) => { lineNumber: number; column: number }
+  findNextMatch: (
+    searchString: string,
+    pos: { lineNumber: number; column: number },
+    ...args: unknown[]
+  ) => { range: MonacoRange } | null
+}
+interface MonacoCodeEditor {
+  getModel: () => MonacoModel | null
+  setSelection: (range: MonacoRange) => void
+  revealRangeInCenter: (range: MonacoRange) => void
+}
+
 interface RawResponseProps {
-  data: any
+  data: unknown
 }
 
 export function RawResponse({ data }: RawResponseProps) {
-  const [rawString, setRawString] = useState('')
-  const [searchQuery, setSearchQuery] = useState('')
-  const editorRef = useRef<any>(null)
-
-  useEffect(() => {
+  const [rawString] = useState<string>(() => {
     try {
-      const str = typeof data === 'string' ? data : JSON.stringify(data, null, 2)
-      setRawString(str)
+      return typeof data === 'string' ? data : JSON.stringify(data, null, 2)
     } catch {
-      setRawString(String(data))
+      return String(data)
     }
-  }, [data])
+  })
+  const [searchQuery, setSearchQuery] = useState('')
+  const editorRef = useRef<MonacoCodeEditor | null>(null)
 
   const handleCopy = () => {
     navigator.clipboard.writeText(rawString)
@@ -39,18 +53,15 @@ export function RawResponse({ data }: RawResponseProps) {
   }
 
   const handleSearch = () => {
-    if (editorRef.current && searchQuery) {
-      const editor = editorRef.current.getCodeEditor()
-      if (editor) {
-        const model = editor.getModel()
-        if (model) {
-          const match = model.findNextMatch(searchQuery, model.getPositionAt(0), true, true, null, true)
-          if (match) {
-            editor.setSelection(match.range)
-            editor.revealRangeInCenter(match.range)
-          }
-        }
-      }
+    if (!searchQuery) return
+    const editor = editorRef.current
+    if (!editor) return
+    const model = editor.getModel()
+    if (!model) return
+    const match = model.findNextMatch(searchQuery, model.getPositionAt(0), true, true, null, true)
+    if (match) {
+      editor.setSelection(match.range)
+      editor.revealRangeInCenter(match.range)
     }
   }
 
@@ -81,7 +92,7 @@ export function RawResponse({ data }: RawResponseProps) {
 
       <div className="flex-1 overflow-hidden">
         <Editor
-          onMount={(editor, monaco) => { editorRef.current = editor; }}
+          onMount={(editor) => { editorRef.current = editor; }}
           height="100%"
           defaultLanguage="plaintext"
           value={rawString}

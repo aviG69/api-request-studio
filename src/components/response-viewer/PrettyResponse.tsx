@@ -1,28 +1,40 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
-import { Copy, Search, ChevronRight, ChevronDown, Download } from 'lucide-react'
+import { useState, useRef, useMemo } from 'react'
+import { Copy, Search, Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Editor } from '@monaco-editor/react'
 
+interface MonacoRange {
+  getEndPosition: () => { lineNumber: number; column: number }
+}
+interface MonacoModel {
+  getPositionAt: (offset: number) => { lineNumber: number; column: number }
+  findNextMatch: (
+    searchString: string,
+    pos: { lineNumber: number; column: number },
+    ...args: unknown[]
+  ) => { range: MonacoRange } | null
+}
+interface MonacoCodeEditor {
+  getModel: () => MonacoModel | null
+}
+
 interface PrettyResponseProps {
-  data: any
+  data: unknown
 }
 
 export function PrettyResponse({ data }: PrettyResponseProps) {
-  const [jsonString, setJsonString] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
-  const editorRef = useRef<any>(null)
-
-  useEffect(() => {
+  const jsonString = useMemo(() => {
     try {
-      const formatted = JSON.stringify(data, null, 2)
-      setJsonString(formatted)
+      return JSON.stringify(data, null, 2)
     } catch {
-      setJsonString('Unable to format response as JSON')
+      return 'Unable to format response as JSON'
     }
   }, [data])
+  const editorRef = useRef<MonacoCodeEditor | null>(null)
 
   const handleCopy = () => {
     navigator.clipboard.writeText(jsonString)
@@ -39,19 +51,16 @@ export function PrettyResponse({ data }: PrettyResponseProps) {
   }
 
   const handleSearch = () => {
-    if (editorRef.current && searchQuery) {
-      const editor = editorRef.current.getCodeEditor()
-      if (editor) {
-        const matches = []
-        const model = editor.getModel()
-        if (model) {
-          let match = model.findNextMatch(searchQuery, model.getPositionAt(0), true, true, null, true)
-          while (match) {
-            matches.push(match.range)
-            match = model.findNextMatch(searchQuery, match.range.getEndPosition(), true, true, null, true)
-          }
-        }
-      }
+    if (!searchQuery) return
+    const editor = editorRef.current
+    if (!editor) return
+    const model = editor.getModel()
+    if (!model) return
+    const matches: MonacoRange[] = []
+    let match = model.findNextMatch(searchQuery, model.getPositionAt(0), true, true, null, true)
+    while (match) {
+      matches.push(match.range)
+      match = model.findNextMatch(searchQuery, match.range.getEndPosition(), true, true, null, true)
     }
   }
 
@@ -82,7 +91,7 @@ export function PrettyResponse({ data }: PrettyResponseProps) {
 
       <div className="flex-1 overflow-hidden">
         <Editor
-          onMount={(editor, monaco) => { editorRef.current = editor; }}
+          onMount={(editor) => { editorRef.current = editor; }}
           height="100%"
           defaultLanguage="json"
           value={jsonString}

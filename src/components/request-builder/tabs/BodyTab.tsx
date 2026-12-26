@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
-import { Brackets, FileText, Copy, Download, FileCode } from 'lucide-react'
+import { useState } from 'react'
+import { Copy, FileCode } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -18,9 +18,9 @@ import { Editor } from '@monaco-editor/react'
 import type { BodyType } from '@/types/collection'
 
 interface BodyTabProps {
-  body: any
+  body: unknown
   bodyType: BodyType
-  onUpdate: (body: any, bodyType: BodyType) => void
+  onUpdate: (body: unknown, bodyType: BodyType) => void
 }
 
 const BODY_TYPES: { value: BodyType; label: string }[] = [
@@ -35,52 +35,37 @@ const BODY_TYPES: { value: BodyType; label: string }[] = [
 
 export function BodyTab({ body, bodyType, onUpdate }: BodyTabProps) {
   const [activeBodyType, setActiveBodyType] = useState<BodyType>(bodyType)
-  const [jsonContent, setJsonContent] = useState<string>('')
-  const [rawContent, setRawContent] = useState<string>('')
-  const [graphqlQuery, setGraphqlQuery] = useState<string>(body?.query || '')
-  const [graphqlVariables, setGraphqlVariables] = useState<string>(JSON.stringify(body?.variables || {}, null, 2))
-  const [formData, setFormData] = useState<Array<{ key: string; value: string; type: 'text' | 'file'; enabled: boolean }>>([])
-  const [urlEncoded, setUrlEncoded] = useState<Array<{ key: string; value: string; enabled: boolean }>>([])
-  const editorRef = useRef<any>(null)
-
-  useEffect(() => {
-    if (activeBodyType === 'JSON' && body) {
-      setJsonContent(JSON.stringify(body, null, 2))
-    }
-  }, [activeBodyType, body])
-
-  useEffect(() => {
-    if (activeBodyType === 'RAW' && body) {
-      setRawContent(typeof body === 'string' ? body : JSON.stringify(body, null, 2))
-    }
-  }, [activeBodyType, body])
-
-  useEffect(() => {
-    if (activeBodyType === 'FORM_DATA' && body) {
-      const entries = Object.entries(body).map(([key, value]) => ({
-        key,
-        value: String(value),
-        type: 'text' as const,
-        enabled: true,
-      }))
-      setFormData(entries)
-    }
-  }, [activeBodyType, body])
-
-  useEffect(() => {
-    if (activeBodyType === 'URLENCODED' && body) {
-      const entries = Object.entries(body).map(([key, value]) => ({
-        key,
-        value: String(value),
-        enabled: true,
-      }))
-      setUrlEncoded(entries)
-    }
-  }, [activeBodyType, body])
+  const [jsonContent, setJsonContent] = useState<string>(() =>
+    bodyType === 'JSON' && body ? JSON.stringify(body, null, 2) : ''
+  )
+  const [rawContent, setRawContent] = useState<string>(() =>
+    bodyType === 'RAW' && body ? (typeof body === 'string' ? body : JSON.stringify(body, null, 2)) : ''
+  )
+  const [graphqlQuery, setGraphqlQuery] = useState<string>((body as { query?: string })?.query || '')
+  const [graphqlVariables, setGraphqlVariables] = useState<string>(JSON.stringify((body as { variables?: unknown })?.variables || {}, null, 2))
+  const [formData, setFormData] = useState<Array<{ key: string; value: string; type: 'text' | 'file'; enabled: boolean }>>(
+    bodyType === 'FORM_DATA' && body
+      ? Object.entries(body as Record<string, unknown>).map(([key, value]) => ({
+          key,
+          value: String(value),
+          type: 'text' as const,
+          enabled: true,
+        }))
+      : []
+  )
+  const [urlEncoded, setUrlEncoded] = useState<Array<{ key: string; value: string; enabled: boolean }>>(
+    bodyType === 'URLENCODED' && body
+      ? Object.entries(body as Record<string, unknown>).map(([key, value]) => ({
+          key,
+          value: String(value),
+          enabled: true,
+        }))
+      : []
+  )
 
   const handleBodyTypeChange = (type: BodyType) => {
     setActiveBodyType(type)
-    let newBody: any = null
+    let newBody: unknown = null
     switch (type) {
       case 'NONE':
         newBody = null
@@ -94,11 +79,11 @@ export function BodyTab({ body, bodyType, onUpdate }: BodyTabProps) {
         break
       case 'FORM_DATA':
         newBody = {}
-        formData.filter((f) => f.enabled && f.key).forEach((f) => { newBody[f.key] = f.value })
+        formData.filter((f) => f.enabled && f.key).forEach((f) => { (newBody as Record<string, unknown>)[f.key] = f.value })
         break
       case 'URLENCODED':
         newBody = {}
-        urlEncoded.filter((u) => u.enabled && u.key).forEach((u) => { newBody[u.key] = u.value })
+        urlEncoded.filter((u) => u.enabled && u.key).forEach((u) => { (newBody as Record<string, unknown>)[u.key] = u.value })
         break
       case 'RAW':
         newBody = rawContent
@@ -214,7 +199,7 @@ export function BodyTab({ body, bodyType, onUpdate }: BodyTabProps) {
               formData={formData}
               setFormData={setFormData}
               onUpdate={(data) => {
-                const body: any = {}
+                const body: Record<string, unknown> = {}
                 data.filter((f) => f.enabled && f.key).forEach((f) => { body[f.key] = f.value })
                 onUpdate(body, 'FORM_DATA')
               }}
@@ -229,7 +214,7 @@ export function BodyTab({ body, bodyType, onUpdate }: BodyTabProps) {
               urlEncoded={urlEncoded}
               setUrlEncoded={setUrlEncoded}
               onUpdate={(data) => {
-                const body: any = {}
+                const body: Record<string, unknown> = {}
                 data.filter((u) => u.enabled && u.key).forEach((u) => { body[u.key] = u.value })
                 onUpdate(body, 'URLENCODED')
               }}
@@ -362,7 +347,7 @@ function FormDataEditor({
     onUpdate(newData)
   }
 
-  const updateRow = (index: number, field: string, value: any) => {
+  const updateRow = (index: number, field: string, value: unknown) => {
     const newData = [...formData]
     newData[index] = { ...newData[index], [field]: value }
     setFormData(newData)
@@ -433,7 +418,7 @@ function UrlEncodedEditor({
     onUpdate(newData)
   }
 
-  const updateRow = (index: number, field: string, value: any) => {
+  const updateRow = (index: number, field: string, value: unknown) => {
     const newData = [...urlEncoded]
     newData[index] = { ...newData[index], [field]: value }
     setUrlEncoded(newData)

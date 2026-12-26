@@ -51,7 +51,7 @@ const api = {
     list: (collectionId: string) =>
       fetch(`/api/requests?collectionId=${collectionId}`).then((res) => res.json()),
     get: (id: string) => fetch(`/api/requests/${id}`).then((res) => res.json()),
-    create: (data: { name: string; description?: string; method: string; url: string; headers?: any[]; queryParams?: any[]; body?: any; bodyType: string; auth?: any; settings?: any; collectionId: string }) =>
+    create: (data: { name: string; description?: string; method: string; url: string; headers?: Array<{ key: string; value: string; enabled: boolean }>; queryParams?: Array<{ key: string; value: string; enabled: boolean }>; body?: unknown; bodyType: string; auth?: unknown; settings?: unknown; collectionId: string }) =>
       fetch('/api/requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -65,7 +65,7 @@ const api = {
       }).then((res) => res.json()),
     delete: (id: string) =>
       fetch(`/api/requests/${id}`, { method: 'DELETE' }).then((res) => res.json()),
-    execute: (data: any) =>
+    execute: (data: unknown) =>
       fetch('/api/requests/execute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

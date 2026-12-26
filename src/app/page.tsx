@@ -48,7 +48,7 @@ export default function Home() {
               href="/auth/signup"
               className="w-full sm:w-auto rounded-md bg-primary px-6 py-3 text-lg font-medium text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
             >
-              Start building — it's free
+              Start building &rsquo;s free
             </Link>
             <Link
               href="#features"

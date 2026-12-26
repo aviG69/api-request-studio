@@ -41,7 +41,7 @@ export function HeadersTab({ headers, onUpdate }: HeadersTabProps) {
     setNewValue('')
   }
 
-  const updateHeader = (index: number, field: keyof RequestHeader, value: any) => {
+  const updateHeader = (index: number, field: keyof RequestHeader, value: RequestHeader[keyof RequestHeader]) => {
     const updated = [...headerList]
     updated[index] = { ...updated[index], [field]: value }
     setHeaderList(updated)

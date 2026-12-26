@@ -1,6 +1,7 @@
 'use client'
 
 import { useSession } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
 import { useWorkspaces, useCreateWorkspace } from '@/hooks/use-workspaces'
 import { Plus, ChevronDown, Check, Building2, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -17,7 +18,8 @@ import { useState } from 'react'
 import { cn } from '@/lib/utils'
 
 export function WorkspaceSwitcher() {
-  const { data: session } = useSession()
+  useSession()
+  const router = useRouter()
   const { data: workspaces, isLoading } = useWorkspaces()
   const createWorkspace = useCreateWorkspace()
   const [newWorkspaceName, setNewWorkspaceName] = useState('')
@@ -93,7 +95,7 @@ export function WorkspaceSwitcher() {
             {workspaces.map((workspace: { id: string; name: string; slug: string }) => (
               <DropdownMenuItem
                 key={workspace.id}
-                onSelect={() => (window.location.href = `/w/${workspace.slug}`)}
+                onSelect={() => router.push(`/w/${workspace.slug}`)}
                 className={cn(
                   'flex items-center gap-2',
                   currentWorkspace?.id === workspace.id && 'bg-accent'
@@ -115,7 +117,7 @@ export function WorkspaceSwitcher() {
 
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          onSelect={() => (window.location.href = '/settings')}
+          onSelect={() => router.push('/settings')}
           className="text-sm"
         >
           Workspace Settings

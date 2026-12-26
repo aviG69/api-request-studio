@@ -30,7 +30,7 @@ function buildUrl(url: string, queryParams: Array<{ key: string; value: string; 
 function buildHeaders(
   headers: Array<{ key: string; value: string; enabled: boolean }>,
   bodyType: string,
-  body: any
+  body: unknown
 ) {
   const headerObj: Record<string, string> = {}
 
@@ -55,18 +55,21 @@ function buildHeaders(
   return headerObj
 }
 
-function buildBody(body: any, bodyType: string) {
+function buildBody(body: unknown, bodyType: string) {
   if (!body || bodyType === 'NONE') return null
 
   switch (bodyType) {
     case 'JSON':
       return JSON.stringify(body)
     case 'URLENCODED':
-      return new URLSearchParams(body).toString()
+      return new URLSearchParams(body as Record<string, string>).toString()
     case 'RAW':
       return typeof body === 'string' ? body : JSON.stringify(body)
     case 'GRAPHQL':
-      return JSON.stringify({ query: body.query, variables: body.variables })
+      return JSON.stringify({
+        query: (body as { query: unknown }).query,
+        variables: (body as { variables: unknown }).variables,
+      })
     default:
       return null
   }
@@ -139,9 +142,9 @@ export async function POST(req: Request) {
       data.settings
     )
 
-    let responseBody: any = result.body
+    let responseBody: string = result.body
     try {
-      responseBody = JSON.parse(result.body)
+      responseBody = JSON.stringify(JSON.parse(result.body))
     } catch {
       // Keep as text
     }
@@ -154,17 +157,17 @@ export async function POST(req: Request) {
         workspaceId: '', // Will be filled from request if requestId provided
         method: data.method,
         url: finalUrl,
-        headers: data.headers as any,
-        queryParams: data.queryParams as any,
-        body: data.body as any,
+        headers: data.headers,
+        queryParams: data.queryParams,
+        body: data.body,
         bodyType: data.bodyType,
-        auth: data.auth as any,
+        auth: data.auth,
         statusCode: result.status,
         statusText: result.statusText,
-        responseHeaders: result.headers as any,
-        responseBody: responseBody as any,
+        responseHeaders: result.headers,
+        responseBody,
         responseTime: result.responseTime,
-        timing: result.timing as any,
+        timing: result.timing,
       },
     })
 
@@ -192,8 +195,8 @@ export async function POST(req: Request) {
             workspaceId: '',
             method: 'GET' as const,
             url: '',
-            headers: [] as any,
-            queryParams: [] as any,
+            headers: [],
+            queryParams: [],
             body: undefined,
             bodyType: 'NONE',
             auth: undefined,
