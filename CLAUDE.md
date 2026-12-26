@@ -46,7 +46,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - [x] Request execution API route (with timing breakdown, history auto-save)
 - [x] Auth pages build fix (force-dynamic, client-side searchParams)
 - [x] Auth pages styled to match homepage theme (shadcn/ui Card/Button/Input/Label)
-- [x] Input text visibility fix (added text-foreground to Input/Textarea)
+- [x] Input text visibility fix (added text-foreground/caret-foreground to Input/Textarea)
+- [x] Registration fix: callbackUrl Zod validation (was rejecting "/" as invalid URL)
+- [x] Signup auto sign-in: try/catch with fallback redirect to signin page
 
 ### 🔄 In Progress (Milestone 5: Response Viewer)
 - [ ] Response viewer UI polish (components exist, needs refinement)
