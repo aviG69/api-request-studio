@@ -296,6 +296,18 @@ callbacks: {
 
 `pages: { signIn: '/auth/signin', error: '/auth/error' }` and `trustHost: true` are also required for the Credentials provider and production callback URLs.
 
+#### Auth setup bugs & known issues
+
+1. **Credentials provider + PrismaAdapter session mismatch** — Always set `session.strategy = 'jwt'` with Credentials; otherwise sessions never resolve and sign-in appears to succeed but `useSession()` returns `null`.
+
+2. **Next.js 16 `searchParams` is a Promise** — Auth pages must use `export const dynamic = 'force-dynamic'` and `await searchParams` (see `src/app/auth/signin/page.tsx` and `src/app/auth/signup/page.tsx`). Without this, pages statically prerender and `callbackUrl` is `undefined`, causing 404/notFound on production.
+
+3. **`dih-henna.vercel.app` alias keeps being re-added** — Every `vercel --prod` re-aliases `dih-henna.vercel.app` to the production deployment even after removal. Must manually remove with `vercel alias rm dih-henna.vercel.app --scope avig69s-projects --confirm-name dih-henna.vercel.app` after each production deploy if you want only `api-request-studio.vercel.app`.
+
+4. **Environment variables empty on production** — `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, and `DATABASE_URL` were all empty strings on production (`prj_W9McC59zT9lbIFZ8P4Drcrko9h08`), which breaks sign-in/signup/session entirely. Verify with `vercel env pull` before deploying.
+
+5. **`.env.local` shows `[SENSITIVE]` for pulled secrets** — `vercel env pull` masks sensitive values as `[SENSITIVE]`. Manually fill in `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, and `DATABASE_URL` from the Vercel dashboard if local development needs them.
+
 ---
 
 ## Environment Variables

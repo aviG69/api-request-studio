@@ -1,6 +1,72 @@
+'use client'
+
 import Link from 'next/link'
+import { useSession } from 'next-auth/react'
+import { signOut } from 'next-auth/react'
 
 export default function Home() {
+  const { data: session, status } = useSession()
+
+  // Show signed-in state when authenticated
+  if (status === 'authenticated') {
+    return (
+      <div className="flex flex-col h-screen bg-background text-foreground">
+        {/* Navbar */}
+        <nav className="border-b border-border bg-background/80 backdrop-blur sticky top-0 z-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between h-16">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center">
+                  <span className="text-primary-foreground text-sm font-bold">A</span>
+                </div>
+                <span className="text-xl font-bold tracking-tight">API Request Studio</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <span className="text-sm font-medium text-muted-foreground">
+                  {session?.user?.email}
+                </span>
+                <button
+                  onClick={() => signOut({ callbackUrl: '/' })}
+                  className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Sign out
+                </button>
+              </div>
+            </div>
+          </div>
+        </nav>
+
+        <div className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8">
+          <div className="max-w-xl text-center">
+            <h2 className="text-3xl font-bold tracking-tight mb-6">
+              Welcome back, {session?.user?.name || session?.user?.email}
+            </h2>
+            <p className="text-lg text-muted-foreground mb-8">
+              You're signed in to API Request Studio.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link
+                href="/settings"
+                className="w-full sm:w-auto rounded-md bg-primary px-6 py-3 text-lg font-medium text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
+              >
+                Go to Dashboard
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // Loading state
+  if (status === 'loading') {
+    return (
+      <div className="flex flex-col h-screen bg-background text-foreground items-center justify-center">
+        <p className="text-muted-foreground">Loading...</p>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col h-screen bg-background text-foreground">
       {/* Navbar */}
