@@ -2,7 +2,7 @@
 
 import { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { ChevronLeft, ChevronRight, Folder, FileText, Settings, Plus, Search } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Folder, FileText, Settings, Plus, Search, Globe, History, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -20,6 +20,10 @@ interface SidebarProps {
 
 const navigationItems = [
   { icon: Folder, label: 'Collections', href: 'collections' },
+  { icon: Globe, label: 'Environments', href: 'environments' },
+  { icon: History, label: 'History', href: 'history' },
+  { icon: Users, label: 'Members', href: 'members' },
+  { icon: Settings, label: 'Settings', href: 'settings' },
 ]
 
 export function Sidebar({ isOpen, onToggle, workspaceSlug }: SidebarProps) {
