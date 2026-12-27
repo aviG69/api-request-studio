@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Copy, Download, Image as ImageIcon, Code, FileText } from 'lucide-react'
+import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 
 interface PreviewResponseProps {
@@ -56,12 +57,13 @@ export function PreviewResponse({ data, contentType }: PreviewResponseProps) {
       const imageUrl = typeof data === 'string' ? data : URL.createObjectURL(new Blob([data as unknown as BlobPart]))
       return (
         <div className="flex items-center justify-center h-full p-4">
-          <img
+          <Image
             src={imageUrl}
             alt="Response image"
             className="max-w-full max-h-full object-contain"
+            unoptimized
             onError={(e) => {
-              (e.target as HTMLImageElement).style.display = 'none'
+              ;(e.target as HTMLImageElement).style.display = 'none'
             }}
           />
         </div>

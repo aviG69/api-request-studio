@@ -2,7 +2,7 @@
 
 import { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { ChevronLeft, ChevronRight, Folder, FileText, History, Settings, Plus, Search } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Folder, FileText, Settings, Plus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -15,15 +15,14 @@ interface SidebarProps {
   isOpen: boolean
   onToggle: () => void
   children?: ReactNode
+  workspaceSlug?: string
 }
 
 const navigationItems = [
-  { icon: Folder, label: 'Collections', href: '/w/' },
-  { icon: History, label: 'History', href: '/w/history' },
-  { icon: Settings, label: 'Environments', href: '/w/environments' },
+  { icon: Folder, label: 'Collections', href: 'collections' },
 ]
 
-export function Sidebar({ isOpen, onToggle }: SidebarProps) {
+export function Sidebar({ isOpen, onToggle, workspaceSlug }: SidebarProps) {
   return (
     <aside
       className={cn(
@@ -58,10 +57,10 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
         )}
 
         <ul className="space-y-1" role="list">
-          {navigationItems.map((item) => (
+          {workspaceSlug && navigationItems.map((item) => (
             <li key={item.label}>
               <a
-                href={item.href}
+                href={`/w/${workspaceSlug}/${item.href}`}
                 className={cn(
                   'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
                   'hover:bg-accent hover:text-accent-foreground',
@@ -73,6 +72,17 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
               </a>
             </li>
           ))}
+          {!workspaceSlug && (
+            <li>
+              <a
+                href="/settings"
+                className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <Settings className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
+                {isOpen && <span>Workspace Settings</span>}
+              </a>
+            </li>
+          )}
         </ul>
 
         {isOpen && (

@@ -42,7 +42,7 @@ export default function Home() {
               Welcome back, {session?.user?.name || session?.user?.email}
             </h2>
             <p className="text-lg text-muted-foreground mb-8">
-              You're signed in to API Request Studio.
+              You&#39;re signed in to API Request Studio.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link

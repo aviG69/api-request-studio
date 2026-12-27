@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { Button } from '@/components/ui/button'
@@ -7,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
 export function SignInContent({ callbackUrl }: { callbackUrl?: string }) {
+  const router = useRouter()
   const url = callbackUrl || '/'
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -32,7 +34,7 @@ export function SignInContent({ callbackUrl }: { callbackUrl?: string }) {
     // On success, next-auth redirects automatically when redirect: true (default)
     // With redirect: false, we manually redirect
     if (result?.ok && result.url) {
-      window.location.href = result.url
+      router.push(result.url)
     }
   }
 

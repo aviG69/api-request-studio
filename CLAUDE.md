@@ -28,6 +28,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - [x] Workspace CRUD + slug routing
 - [x] Member invitations + roles
 - [x] Dashboard layout (sidebar, header)
+- [x] Dashboard routes: `/settings`, `/w/[workspaceSlug]`, `/w/[workspaceSlug]/collection/[id]`, `/w/[workspaceSlug]/request/[id]`
 - [x] Theme provider (dark/light/system)
 - [x] Prisma schema for all models
 
@@ -51,7 +52,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - [x] Signup auto sign-in: try/catch with fallback redirect to signin page
 
 ### 🔄 In Progress (Milestone 5: Response Viewer)
-- [ ] Response viewer UI polish (components exist, needs refinement)
+- [x] Response viewer UI polish (components exist, needs refinement) — `` replaced with `next/image` (unoptimized) for blob URLs
 - [ ] Response timing display
 - **Milestone 6**: History & Search (Week 7)
 - **Milestone 7**: Real-time Collaboration (Week 8)

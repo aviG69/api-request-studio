@@ -1,12 +1,14 @@
 'use client'
 
 import { signIn } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
 export function SignUpContent({ callbackUrl }: { callbackUrl?: string }) {
+  const router = useRouter()
   const url = callbackUrl || '/'
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -66,15 +68,11 @@ export function SignUpContent({ callbackUrl }: { callbackUrl?: string }) {
       } catch {
         // If auto sign-in fails (e.g. CSRF), redirect to signin page with email pre-filled
         setLoading(false)
-        if (typeof window !== 'undefined') {
-          window.location.href = `/auth/signin?email=${encodeURIComponent(email)}&registered=1`
-        }
+        router.push(`/auth/signin?email=${encodeURIComponent(email)}&registered=1`)
         return
       }
 
-      if (typeof window !== 'undefined') {
-        window.location.href = url
-      }
+      router.push(url)
     } catch {
       setError('Something went wrong. Please try again.')
       setLoading(false)
