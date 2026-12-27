@@ -342,7 +342,7 @@ The project is deployed to Vercel at `https://api-request-studio.vercel.app`.
 Vercel is connected to the GitHub repo (`aviG69/api-request-studio`). Pushing to `master` triggers an automatic production deployment — no manual `vercel deploy` needed.
 
 ### Production URL
-`https://api-request-studio.vercel.app` is the sole production alias. The old `dih-henna.vercel.app` alias was removed; it is not re-added on deploys.
+`https://api-request-studio.vercel.app` is the sole production alias. The old `dih-henna.vercel.app` domain has been removed. Note: running `vercel --prod` manually can re-add it; remove it again with `vercel alias rm dih-henna.vercel.app --scope avig69s-projects --confirm-name dih-henna.vercel.app`.
 
 ### Sign up / sign in on production
 Auth works at `https://api-request-studio.vercel.app/auth/signin` and `/auth/signup` with email/password (Credentials provider). Environment variables on Vercel are set:
