@@ -103,6 +103,7 @@ export function RequestBuilder({ requestId }: RequestBuilderProps) {
         bodyType: request?.bodyType || 'NONE',
         auth: request?.auth,
         settings: request?.settings,
+        workspaceId: request.collection.workspace.id,
       })
       setResponse(result)
     } catch (error) {

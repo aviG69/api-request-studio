@@ -5,6 +5,7 @@ import { z } from 'zod'
 
 const executeRequestSchema = z.object({
   requestId: z.string().cuid().optional(),
+  workspaceId: z.string().cuid(),
   method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']),
   url: z.string().url(),
   headers: z.array(z.object({ key: z.string(), value: z.string(), enabled: z.boolean().default(true) })).default([]),
@@ -126,11 +127,27 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
+  let data: z.infer<typeof executeRequestSchema> | undefined
+  let finalUrl: string | undefined
+
   try {
     const body = await req.json()
-    const data = executeRequestSchema.parse(body)
+    data = executeRequestSchema.parse(body)
 
-    const finalUrl = buildUrl(data.url, data.queryParams)
+    // Validate workspace membership before executing
+    const membership = await prisma.workspaceMember.findUnique({
+      where: {
+        userId_workspaceId: {
+          userId: session.user!.id!,
+          workspaceId: data.workspaceId,
+        },
+      },
+    })
+    if (!membership) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+
+    finalUrl = buildUrl(data.url, data.queryParams)
     const headers = buildHeaders(data.headers, data.bodyType, data.body)
     const requestBody = buildBody(data.body, data.bodyType)
 
@@ -154,7 +171,7 @@ export async function POST(req: Request) {
       data: {
         userId: session.user!.id!,
         requestId: data.requestId ?? undefined,
-        workspaceId: '', // Will be filled from request if requestId provided
+        workspaceId: data.workspaceId,
         method: data.method,
         url: finalUrl,
         headers: data.headers,
@@ -186,20 +203,21 @@ export async function POST(req: Request) {
 
     const errorMessage = error instanceof Error ? error.message : 'Request failed'
 
-    // Save error to history
-    if (session?.user) {
+    // Save error to history (only when we parsed a valid payload)
+    if (session?.user && data && finalUrl) {
       try {
         await prisma.requestHistory.create({
           data: {
             userId: session.user!.id!,
-            workspaceId: '',
-            method: 'GET' as const,
-            url: '',
-            headers: [],
-            queryParams: [],
-            body: undefined,
-            bodyType: 'NONE',
-            auth: undefined,
+            requestId: data.requestId ?? undefined,
+            workspaceId: data.workspaceId,
+            method: data.method,
+            url: finalUrl,
+            headers: data.headers,
+            queryParams: data.queryParams,
+            body: data.body,
+            bodyType: data.bodyType,
+            auth: data.auth,
             statusCode: null,
             statusText: null,
             responseHeaders: undefined,
