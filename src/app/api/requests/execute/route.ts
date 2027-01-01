@@ -28,6 +28,60 @@ function buildUrl(url: string, queryParams: Array<{ key: string; value: string; 
   return urlObj.toString()
 }
 
+/**
+ * Reject URLs that resolve to private, loopback, or link-local addresses to
+ * prevent server-side request forgery (SSRF) against the function host or
+ * cloud metadata services.
+ */
+function isPrivateOrLocalUrl(urlString: string): boolean {
+  let url: URL
+  try {
+    url = new URL(urlString)
+  } catch {
+    return true // treat unparseable URLs as unsafe
+  }
+
+  const protocol = url.protocol
+  if (protocol !== 'http:' && protocol !== 'https:') {
+    return true
+  }
+
+  const hostname = url.hostname.toLowerCase()
+
+  // Block localhost and loopback hostnames
+  if (hostname === 'localhost' || hostname === 'localhost.localdomain') {
+    return true
+  }
+
+  // Block IPv4-mapped and literal IPv6 loopback / link-local
+  if (hostname === '::1' || hostname === '::ffff:127.0.0.1') {
+    return true
+  }
+  if (hostname.startsWith('fe80:')) {
+    return true
+  }
+
+  // Parse IPv4 octets
+  const ipv4Match = hostname.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)
+  if (ipv4Match) {
+    const octets = ipv4Match.slice(1).map((o) => parseInt(o, 10))
+    const [a, b] = octets
+
+    // 0.0.0.0/8, 127.0.0.0/8 (loopback)
+    if (octets[0] === 0 || octets[0] === 127) return true
+    // 10.0.0.0/8
+    if (a === 10) return true
+    // 172.16.0.0/12
+    if (a === 172 && b >= 16 && b <= 31) return true
+    // 192.168.0.0/16
+    if (a === 192 && b === 168) return true
+    // 169.254.0.0/16 (link-local / metadata)
+    if (a === 169 && b === 254) return true
+  }
+
+  return false
+}
+
 function buildHeaders(
   headers: Array<{ key: string; value: string; enabled: boolean }>,
   bodyType: string,
@@ -148,6 +202,15 @@ export async function POST(req: Request) {
     }
 
     finalUrl = buildUrl(data.url, data.queryParams)
+
+    // SSRF guard: refuse to fetch private/loopback/link-local addresses
+    if (isPrivateOrLocalUrl(finalUrl)) {
+      return NextResponse.json(
+        { error: 'Requests to private or local network addresses are not allowed' },
+        { status: 403 },
+      )
+    }
+
     const headers = buildHeaders(data.headers, data.bodyType, data.body)
     const requestBody = buildBody(data.body, data.bodyType)
 
