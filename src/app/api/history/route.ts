@@ -23,15 +23,21 @@ export async function GET(req: Request) {
 
   const workspace = await prisma.workspace.findUnique({
     where: { id: workspaceId },
-    include: { members: true },
   })
 
   if (!workspace) {
     return NextResponse.json({ error: 'Workspace not found' }, { status: 404 })
   }
 
-  const isMember = workspace.members.some((m) => m.userId === session.user!.id)
-  if (!isMember) {
+  const membership = await prisma.workspaceMember.findUnique({
+    where: {
+      userId_workspaceId: {
+        userId: session.user!.id!,
+        workspaceId,
+      },
+    },
+  })
+  if (!membership) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
